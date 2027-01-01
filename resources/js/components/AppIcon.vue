@@ -1,0 +1,28 @@
+<script setup lang="ts">
+// Paths of Lucide (ISC license), https://lucide.dev
+const paths = {
+    dashboard: 'M3 3h7v9H3ZM14 3h7v5h-7ZM14 12h7v9h-7ZM3 16h7v5H3Z',
+    server: 'M4 2h16a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2ZM4 14h16a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2ZM6 6h.01M6 18h.01',
+    users: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z',
+    plus: 'M5 12h14M12 5v14',
+    more: 'M5 12h.01M12 12h.01M19 12h.01',
+    expand: 'm7 15 5 5 5-5M7 9l5-5 5 5',
+};
+
+defineProps<{ name: keyof typeof paths }>();
+</script>
+
+<template>
+    <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        :stroke-width="name === 'more' ? 3 : 2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+        class="size-5 shrink-0"
+    >
+        <path :d="paths[name]" />
+    </svg>
+</template>

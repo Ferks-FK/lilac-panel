@@ -1,0 +1,162 @@
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+
+/* The rules behind these choices: design-system/lilac-panel/MASTER.md */
+@theme inline {
+    --font-sans: Sofia Sans, ui-sans-serif, system-ui, sans-serif;
+    --font-mono: Consolas, ui-monospace, Menlo, monospace;
+
+    --color-page: var(--page);
+    --color-surface: var(--surface);
+    --color-field: var(--field);
+    --color-line: var(--line);
+    --color-control: var(--control);
+    --color-ink: var(--ink);
+    --color-muted: var(--muted);
+    --color-accent: var(--accent);
+    --color-good: var(--good);
+    --color-danger: var(--danger);
+}
+
+:root {
+    --page: #f2f3ef;
+    --surface: #ffffff;
+    --field: #ffffff;
+    --line: #dcdfd5;
+    --control: #828a77;
+    --ink: #1c201a;
+    --muted: #5a6152;
+    --accent: #6a3fa6;
+    --on-accent: #ffffff;
+    --good: #2c6e3f;
+    --danger: #ad2f1a;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --page: #131512;
+        --surface: #1b1e19;
+        --field: #121410;
+        --line: #2f342b;
+        --control: #707869;
+        --ink: #e8ebe2;
+        --muted: #a3aa98;
+        --accent: #c3a5ee;
+        --on-accent: #21152f;
+        --good: #8fd19e;
+        --danger: #f19079;
+    }
+}
+
+@layer base {
+    button:not(:disabled) {
+        cursor: pointer;
+    }
+
+    :focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+    }
+}
+
+@utility button {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding-inline: 1rem;
+    border: 1px solid transparent;
+    border-radius: var(--radius-md);
+    background: var(--accent);
+    color: var(--on-accent);
+    font-weight: 700;
+
+    &:hover {
+        background: color-mix(in oklab, var(--accent) 88%, var(--ink));
+    }
+
+    &:disabled {
+        opacity: 0.5;
+    }
+
+    @media (pointer: fine) {
+        min-height: 2.5rem;
+    }
+}
+
+@utility button-quiet {
+    border-color: var(--control);
+    background: transparent;
+    color: var(--ink);
+
+    &:hover {
+        background: var(--page);
+    }
+}
+
+@utility button-danger {
+    background: var(--danger);
+    color: var(--surface);
+
+    &:hover {
+        background: color-mix(in oklab, var(--danger) 88%, var(--ink));
+    }
+}
+
+@utility input {
+    width: 100%;
+    min-height: 2.75rem;
+    padding-inline: 0.75rem;
+    border: 1px solid var(--control);
+    border-radius: var(--radius-md);
+    background: var(--field);
+
+    &:focus {
+        border-color: var(--accent);
+        outline: 1px solid var(--accent);
+        outline-offset: 0;
+    }
+
+    &[aria-invalid='true'] {
+        border-color: var(--danger);
+    }
+}
+
+/* Opens next to its button. Browsers without anchors show it in the middle of the screen. */
+@utility menu {
+    min-width: 12rem;
+    padding: 0.25rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: 0 8px 24px rgb(0 0 0 / 0.18);
+
+    @supports (position-area: bottom) {
+        inset: auto;
+        margin: 0.25rem 0;
+        position-area: bottom span-left;
+        position-try-fallbacks: flip-block;
+    }
+}
+
+@utility menu-item {
+    display: flex;
+    width: 100%;
+    min-height: 2.5rem;
+    align-items: center;
+    padding-inline: 0.75rem;
+    border-radius: var(--radius-md);
+    text-align: left;
+
+    &:hover {
+        background: var(--page);
+    }
+
+    &:focus-visible {
+        outline-offset: -2px;
+    }
+}

@@ -1,0 +1,58 @@
+# Lilac Panel: design rules
+
+Read this before changing a page. Written with the help of the
+[UI/UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) skill: its rules for
+density, accessibility and responsive layout apply, but not its ready-made palettes and fonts.
+This file wins when they disagree.
+
+## What it is
+
+A management system for admins of game servers, often used at night, to decide if a ban is fair.
+It must look and work like one: what matters is to find a player fast and read the evidence right.
+It is not a website with a brand to show.
+
+## Layout
+
+- Menu on the left from 1024px, on top below that. The account menu (language, log out) is at its end.
+- Every page starts with a bar: the title on the left, its main button on the right.
+- Lists are tables inside one bordered panel. On a phone only the columns that matter stay, the rest goes under the name.
+- Actions of a row go in its "..." menu (`AppMenu.vue`).
+- Every form field is an `AppField.vue`: label above, help or error below.
+- Forms and questions open in a window (`AppModal.vue`, `ConfirmDialog.vue`). What is shown only once uses `locked`.
+- The login is a small box in the middle of the screen, without images.
+
+## Look
+
+- **Color:** gray with a little green. Lilac is for the main button, the current page and the focus.
+  Green and red only for states, always with the word. Use the variables of `app.css`, never a loose color.
+- **Type:** Sofia Sans, because it has Cyrillic and players use any alphabet. Titles are bold, not big.
+  Consolas only for config lines, SteamIDs and ticks.
+- **Shape:** fields, buttons and menus have 6px corners, panels and windows 8px. One line around a panel, no box inside a box.
+  Only menus have a shadow, because they float.
+- **Mark:** the lilac flower is small, next to the name in the menu.
+
+## Do
+
+- Text at 16px, 14px for help, table titles and code. Numbers in columns with `tabular-nums`.
+- One main button per page.
+- Say what happened and what to do next, in the words of a server admin.
+- Ask before what can not be undone, with a button that names the action.
+- Test at 375px and 1440px, light and dark, Portuguese and English, with long, Cyrillic and Chinese names.
+
+## Don't
+
+- Gradients, glass, glow, giant titles, decorative images and icons, emojis.
+- Rows of big numbers with an icon on top, small uppercase labels above titles.
+- Animation that does not explain something.
+- Invented numbers or states: if the plugin did not send it, the page says it does not know.
+
+## Dashboard
+
+The summary numbers are one panel split by lines, without icons. Under it, what happened on the left, what needs
+a decision and the servers on the right. It only shows what the plugin sent.
+
+## Next pages
+
+- **Detections:** a dense table with the filters in the bar above it. Aimbot by bullet shows a strip with
+  one mark per bullet, the suspicious ones in lilac. It is the evidence itself, not decoration.
+- **Player:** the history is the page. Status and notes stay at its side.

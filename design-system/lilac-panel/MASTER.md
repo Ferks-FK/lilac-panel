@@ -25,7 +25,7 @@ It is not a website with a brand to show.
 
 - **Color:** gray with a little green. Lilac is for the main button, the current page and the focus.
   Green and red only for states, always with the word. Use the variables of `app.css`, never a loose color.
-- **Type:** Sofia Sans, because it has Cyrillic and players use any alphabet. Titles are bold, not big.
+- **Type:** Sofia Sans, without its Cyrillic: that one is Bulgarian, and there папа looks like nana. The system draws the other alphabets. Titles are bold, not big.
   Consolas only for config lines, SteamIDs and ticks.
 - **Shape:** fields, buttons and menus have 6px corners, panels and windows 8px. One line around a panel, no box inside a box.
   Only menus have a shadow, because they float.
@@ -56,14 +56,18 @@ a decision and the servers on the right. It only shows what the plugin sent.
 - One table for all servers and for one server. The filters are in the bar above it and stay in the address, so a list can be sent to another admin.
 - The row has only what helps to choose. A click opens a window with everything that the plugin sent, also codes that the panel does not know yet.
 - On a phone: player with the cheat below, result with the time below.
+- **Player:** the same table with only this player, in all servers. The IPs and the other accounts with them stay at its side, above it on a phone.
 
 ## Settings
 
 - One block for each subject: its name and what it changes on the left, the panel with the fields on the right, one button to save.
-- Say if it is only for this account or for everyone.
+- Only for this account on top, for the whole panel below and only for the owner. Its button gets the color when there is something to save.
+- What changes something outside the panel, like the Discord message, shows an example next to its fields.
 - What is hidden is never deleted, and the page where it is missing says so (`HiddenNote.vue`).
 - On a phone the link is in the account menu, the menu on top has no room for more.
+- **My account** uses the same blocks. What is shown once (reserve codes) opens in a `locked` window.
 
-## Next pages
+## Installer
 
-- **Player:** the history is the page. Status and notes stay at its side.
+- The same small box as the login, one subject for each step, and the button says what it does.
+- Nothing is saved before the last step. An error says what is wrong in the words of who owns the server, next to the fields.

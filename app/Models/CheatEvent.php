@@ -72,7 +72,7 @@ class CheatEvent extends Model
     }
 
     /**
-     * What the pages show. Without the IP.
+     * What the pages show.
      *
      * @return array<string, mixed>
      */
@@ -80,7 +80,7 @@ class CheatEvent extends Model
     {
         return [
             ...$this->only([
-                'id', 'action', 'cheat', 'detection', 'ban_minutes', 'game', 'map',
+                'id', 'action', 'cheat', 'detection', 'ban_minutes', 'ip', 'game', 'map',
                 'match_id', 'demo_tick', 'lilac', 'connection', 'evidence',
             ]),
             'player' => $this->player_name,

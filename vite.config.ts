@@ -12,10 +12,10 @@ export default defineConfig({
             input: ['resources/css/app.css', 'resources/js/app.ts'],
             refresh: true,
             fonts: [
-                // Players use names in any alphabet, this family has Cyrillic.
+                // No Cyrillic: it draws the Bulgarian letters, and a Russian name looks like another one.
                 bunny('Sofia Sans', {
                     weights: [400, 700],
-                    subsets: ['latin', 'latin-ext', 'cyrillic', 'cyrillic-ext'],
+                    subsets: ['latin', 'latin-ext'],
                 }),
             ],
         }),

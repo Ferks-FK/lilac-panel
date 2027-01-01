@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Enums\Role;
 use App\Models\CheatEvent;
 use App\Models\Player;
 use App\Models\Server;
@@ -65,7 +66,7 @@ class DetectionTest extends TestCase
             ->where('events.rows.0.server.name', 'Versus 2')
             ->where('events.rows.0.demo_tick', 60232)
             ->where('events.rows.0.evidence', ['signs' => ['aim_shake'], 'hits' => 40])
-            ->missing('events.rows.0.ip'));
+            ->where('events.rows.0.ip', '203.0.113.7'));
     }
 
     public function test_a_server_shows_only_its_own(): void
@@ -77,6 +78,39 @@ class DetectionTest extends TestCase
         $this->assertPlayers(['One'], "/servers/{$this->one->id}?server={$this->two->id}");
         $this->get("/servers/{$this->one->id}")->assertInertia(fn (Assert $page) => $page->where('server.name', 'Versus 1'));
         $this->get('/servers/999')->assertNotFound();
+    }
+
+    public function test_a_player_has_the_history_of_all_servers_and_the_accounts_with_the_same_ip(): void
+    {
+        $player = fn (int $id, string $name) => Player::create(['steam_id' => "7656119800000000{$id}", 'name' => $name]);
+        [$ana, $beto, $caio, $far] = [$player(1, 'Ana'), $player(2, 'Beto'), $player(3, 'Caio'), $player(4, 'Far')];
+        $this->event($this->one, 'Ana before', ['player_id' => $ana->id, 'ip' => '203.0.113.1']);
+        $this->event($this->two, 'Ana', ['player_id' => $ana->id, 'ip' => '203.0.113.2', 'cheat' => 'bhop']);
+        $this->event($this->two, 'Ana', ['player_id' => $ana->id]);
+        $this->event($this->one, 'Beto', ['player_id' => $beto->id, 'ip' => '203.0.113.1']);
+        $this->event($this->one, 'Beto', ['player_id' => $beto->id, 'ip' => '203.0.113.2']);
+        // The ban came from another IP, it still counts.
+        $this->event($this->one, 'Caio', ['player_id' => $caio->id, 'ip' => '203.0.113.1']);
+        $this->event($this->one, 'Caio', ['player_id' => $caio->id, 'ip' => '203.0.113.9', 'action' => 'banned']);
+        $this->event($this->one, 'Far', ['player_id' => $far->id, 'ip' => '203.0.113.9']);
+        $this->event($this->one, 'No SteamID', ['ip' => '203.0.113.1']);
+
+        $address = "/detections/player/{$ana->steam_id}";
+        $this->assertPlayers(['Ana', 'Ana', 'Ana before'], $address);
+        $this->assertPlayers(['Ana', 'Ana', 'Ana before'], "{$address}?search=Beto");
+        $this->assertPlayers(['Ana'], "{$address}?cheat=bhop");
+
+        // Every account of the panel sees it, not only the owner.
+        $this->actingAs(User::factory()->create(['role' => Role::Admin]))->flushSession();
+        $name = fn (Player $player, bool $banned) => [...$player->only(['name', 'steam_id']), 'banned' => $banned];
+        $this->get($address)->assertInertia(fn (Assert $page) => $page
+            ->where('player.name', 'Ana')->has('player.ips', 2)
+            ->where('player.ips.0.ip', '203.0.113.2')->where('player.ips.0.others', [$name($beto, false)])
+            ->where('player.ips.1.ip', '203.0.113.1')->where('player.ips.1.others', [$name($caio, true), $name($beto, false)]));
+
+        foreach (['76561198000000009', $ana->id, '%27'] as $nobody) {
+            $this->get("/detections/player/{$nobody}")->assertNotFound();
+        }
     }
 
     public function test_filters(): void

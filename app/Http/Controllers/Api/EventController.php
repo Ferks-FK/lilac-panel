@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\CheatEvent;
+use App\Models\PanelSettings;
 use App\Models\Player;
 use App\Models\Server;
 use Illuminate\Http\JsonResponse;
@@ -17,7 +18,7 @@ class EventController extends Controller
 
     public function ping(Server $server): JsonResponse
     {
-        return response()->json(['server' => $server->name]);
+        return response()->json(['server' => $server->name, 'discord' => PanelSettings::current()->discord_style]);
     }
 
     public function store(Request $request, Server $server): JsonResponse
@@ -58,6 +59,8 @@ class EventController extends Controller
                 ])),
             ],
         );
+
+        defer(PanelSettings::cleanOncePerDay(...));
 
         return response()->json(['id' => $event->event_id], $event->wasRecentlyCreated ? 201 : 200);
     }

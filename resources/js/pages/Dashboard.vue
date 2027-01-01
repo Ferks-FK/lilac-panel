@@ -9,6 +9,7 @@ import HiddenNote from '@/components/HiddenNote.vue';
 import { useCheats } from '@/lib/cheats';
 import { useText } from '@/lib/text';
 import { index as detections } from '@/routes/detections';
+import { show as playerPage } from '@/routes/players';
 import { index as serversPage, show } from '@/routes/servers';
 import type { CheatEvent } from '@/types/events';
 
@@ -33,6 +34,7 @@ defineProps<{
         today: number;
     }[];
     hidden: string[];
+    review_rule: { days: number; min: number };
 }>();
 
 const { t, number } = useText();
@@ -157,8 +159,16 @@ usePoll(30000);
                         <p class="text-sm text-muted">
                             {{
                                 t(
-                                    'Detected in the last 7 days and not banned by Lilac.',
+                                    'Detected in the last :days days and not banned by Lilac.',
+                                    { days: review_rule.days },
                                 )
+                            }}
+                            {{
+                                review_rule.min > 1
+                                    ? t('With :count detections or more.', {
+                                          count: review_rule.min,
+                                      })
+                                    : ''
                             }}
                         </p>
                     </div>
@@ -176,11 +186,7 @@ usePoll(30000);
                         >
                             <div class="min-w-0">
                                 <Link
-                                    :href="
-                                        detections({
-                                            query: { search: item.steam_id },
-                                        }).url
-                                    "
+                                    :href="playerPage(item.steam_id).url"
                                     class="font-bold wrap-anywhere hover:underline"
                                     >{{ item.player ?? item.steam_id }}</Link
                                 >

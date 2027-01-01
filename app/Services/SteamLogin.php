@@ -53,17 +53,4 @@ class SteamLogin
 
         return preg_match('/^is_valid:true$/m', $body) ? $match[1] : null;
     }
-
-    /** Name on the public profile, or null when Steam does not answer. */
-    public function name(string $steamId): ?string
-    {
-        return rescue(function () use ($steamId): ?string {
-            $xml = simplexml_load_string(
-                Http::timeout(5)->get("https://steamcommunity.com/profiles/{$steamId}", ['xml' => 1])->throw()->body(),
-                options: LIBXML_NOCDATA | LIBXML_NONET | LIBXML_NOERROR | LIBXML_NOWARNING,
-            );
-
-            return $xml ? (trim((string) $xml->steamID) ?: null) : null;
-        }, report: false);
-    }
 }

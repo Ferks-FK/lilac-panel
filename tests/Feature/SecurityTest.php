@@ -12,6 +12,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Vite;
+use Inertia\DevTools\DevTools;
 use Tests\TestCase;
 
 /** The rules that every new page must follow too. */
@@ -35,14 +36,20 @@ class SecurityTest extends TestCase
     /** Against IDOR: nobody reaches an id in the address without a login. */
     public function test_every_route_needs_a_login_except_these(): void
     {
-        $public = ['locale/{locale}', 'login', 'login/callback', 'login/steam', 'setup', 'up'];
+        $public = ['install', 'install/database', 'locale/{locale}', 'login', 'login/callback', 'login/code', 'login/steam', 'up'];
 
         $open = collect(Route::getRoutes()->getRoutes())
-            ->reject(fn ($route) => str_starts_with($route->uri(), '_inertia/'))
             ->reject(fn ($route) => array_intersect(['auth', AuthenticateServer::class], $route->gatherMiddleware()))
             ->map(fn ($route) => $route->uri())->unique()->sort()->values()->all();
 
         $this->assertSame($public, $open);
+    }
+
+    public function test_the_recorder_of_inertia_stays_off(): void
+    {
+        $this->app['env'] = 'local';
+
+        $this->assertFalse(DevTools::enabled());
     }
 
     public function test_a_server_only_writes_as_itself(): void
@@ -77,11 +84,11 @@ class SecurityTest extends TestCase
         CheatEvent::create([
             'server_id' => $server->id, 'player_id' => $player->id, 'player_name' => $name,
             'event_id' => 'a', 'occurred_at' => now(), 'action' => '<script>alert(1)', 'cheat' => '<script>alert(1)', 'map' => $name,
-            'evidence' => ['message' => $name],
+            'evidence' => ['message' => $name], 'ip' => '203.0.113.1',
         ]);
         $this->actingAs(User::factory()->create(['name' => $name]));
 
-        foreach (['/', '/detections', "/servers/{$server->id}", '/detections?search='.urlencode($name), '/servers', '/users', '/settings'] as $page) {
+        foreach (['/', '/detections', '/detections/player/76561198000000000', "/servers/{$server->id}", '/detections?search='.urlencode($name), '/servers', '/users', '/settings', '/account'] as $page) {
             $this->get($page)->assertOk()->assertDontSee('<script>alert', false)->assertDontSee('<img src=x', false);
         }
     }

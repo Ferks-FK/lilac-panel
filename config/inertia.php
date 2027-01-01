@@ -68,4 +68,7 @@ return [
 
     ],
 
+    // It keeps the forms and pages of everyone, and with APP_ENV=local anyone can read them without a login.
+    'devtools' => ['enabled' => false],
+
 ];

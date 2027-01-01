@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { router, usePage } from '@inertiajs/vue3';
+import { Link, router, usePage } from '@inertiajs/vue3';
 import { ref, useTemplateRef } from 'vue';
 import AccountForm from '@/components/AccountForm.vue';
 import AppIcon from '@/components/AppIcon.vue';
@@ -8,7 +8,8 @@ import AppMenu from '@/components/AppMenu.vue';
 import AppModal from '@/components/AppModal.vue';
 import ConfirmDialog from '@/components/ConfirmDialog.vue';
 import { useText } from '@/lib/text';
-import { destroy, store } from '@/routes/users';
+import { edit as account } from '@/routes/account';
+import { destroy, store, update } from '@/routes/users';
 
 type User = {
     id: number;
@@ -16,6 +17,7 @@ type User = {
     email: string | null;
     steam_id: string | null;
     role: 'owner' | 'admin';
+    has_password: boolean;
 };
 
 defineProps<{ users: User[] }>();
@@ -24,6 +26,7 @@ const page = usePage();
 const { t } = useText();
 const dialog = useTemplateRef('dialog');
 const adding = ref(false);
+const editing = ref<User>();
 
 function remove(user: User) {
     dialog.value?.ask({
@@ -109,8 +112,8 @@ function remove(user: User) {
                         <td class="px-2 text-right">
                             <AppMenu
                                 v-if="
-                                    user.role !== 'owner' &&
-                                    user.id !== page.props.user?.id
+                                    user.role !== 'owner' ||
+                                    user.id === page.props.user?.id
                                 "
                                 :label="
                                     t('Actions of :name', { name: user.name })
@@ -120,13 +123,29 @@ function remove(user: User) {
                                 <template #button>
                                     <AppIcon name="more" />
                                 </template>
-                                <button
-                                    type="button"
-                                    class="menu-item text-danger"
-                                    @click="remove(user)"
+                                <Link
+                                    v-if="user.id === page.props.user?.id"
+                                    :href="account().url"
+                                    class="menu-item"
                                 >
-                                    {{ t('Delete account') }}
-                                </button>
+                                    {{ t('My account') }}
+                                </Link>
+                                <template v-else>
+                                    <button
+                                        type="button"
+                                        class="menu-item"
+                                        @click="editing = user"
+                                    >
+                                        {{ t('Edit') }}
+                                    </button>
+                                    <button
+                                        type="button"
+                                        class="menu-item text-danger"
+                                        @click="remove(user)"
+                                    >
+                                        {{ t('Delete account') }}
+                                    </button>
+                                </template>
                             </AppMenu>
                         </td>
                     </tr>
@@ -158,6 +177,42 @@ function remove(user: User) {
                     </button>
                     <button class="button" :disabled="busy">
                         {{ t('Add user') }}
+                    </button>
+                </div>
+            </AccountForm>
+        </AppModal>
+
+        <AppModal
+            :open="!!editing"
+            :title="
+                t('Edit the account of :name', { name: editing?.name ?? '' })
+            "
+            @close="editing = undefined"
+        >
+            <p class="mt-2 mb-4 text-muted">
+                {{
+                    t(
+                        'A new password logs this person out everywhere. Give it to the person yourself.',
+                    )
+                }}
+            </p>
+            <AccountForm
+                v-if="editing"
+                v-slot="{ busy }"
+                :action="update(editing.id)"
+                :user="editing"
+                @saved="editing = undefined"
+            >
+                <div class="mt-2 flex flex-wrap justify-end gap-3">
+                    <button
+                        type="button"
+                        class="button button-quiet"
+                        @click="editing = undefined"
+                    >
+                        {{ t('Go back') }}
+                    </button>
+                    <button class="button" :disabled="busy">
+                        {{ t('Save') }}
                     </button>
                 </div>
             </AccountForm>

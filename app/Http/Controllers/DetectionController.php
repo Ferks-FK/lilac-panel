@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\CheatEvent;
+use App\Models\Player;
 use App\Models\Server;
 use App\Models\User;
 use Illuminate\Container\Attributes\CurrentUser;
@@ -24,16 +25,23 @@ class DetectionController extends Controller
         return $this->page($request, $user, $server);
     }
 
-    private function page(Request $request, User $user, ?Server $server = null): Response
+    /** What one player did in all servers. */
+    public function player(Request $request, #[CurrentUser] User $user, Player $player): Response
+    {
+        return $this->page($request, $user, player: $player);
+    }
+
+    private function page(Request $request, User $user, ?Server $server = null, ?Player $player = null): Response
     {
         $filters = [
-            'search' => $this->text($request, 'search'),
+            'search' => $player ? '' : $this->text($request, 'search'),
             'server' => $server ? '' : $this->text($request, 'server'),
             'cheat' => $this->text($request, 'cheat'),
             'action' => $this->text($request, 'action'),
         ];
 
         $events = CheatEvent::with('server:id,name', 'player:id,steam_id')
+            ->when($player, fn (Builder $events, Player $player) => $events->whereBelongsTo($player))
             ->when($server->id ?? $filters['server'], fn (Builder $events, int|string $id) => $events->where('server_id', $id))
             // Who asks for one cheat wants to see it, also when it is off in the settings.
             ->when($filters['cheat'], fn (Builder $events, string $cheat) => $events->where('cheat', $cheat), fn (Builder $events) => $events->visibleTo($user))
@@ -49,6 +57,7 @@ class DetectionController extends Controller
                 'name' => $server->name,
                 'last_seen_at' => $server->last_seen_at?->toIso8601String(),
             ] : null,
+            'player' => $player ? [...$player->only(['name', 'steam_id']), 'ips' => $player->ips()] : null,
             'filters' => $filters,
             'hidden' => $filters['cheat'] ? [] : $user->hidden_cheats ?? [],
             'options' => [

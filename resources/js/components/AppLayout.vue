@@ -7,6 +7,7 @@ import LilacMark from '@/components/LilacMark.vue';
 import LocaleSwitch from '@/components/LocaleSwitch.vue';
 import { useText } from '@/lib/text';
 import { dashboard, logout } from '@/routes';
+import { edit as account } from '@/routes/account';
 import { index as detections } from '@/routes/detections';
 import { index as servers } from '@/routes/servers';
 import { edit as settings } from '@/routes/settings';
@@ -96,6 +97,9 @@ const isCurrent = (href: string) =>
                     </span>
                     <AppIcon name="expand" class="text-muted" />
                 </template>
+                <Link :href="account().url" class="menu-item">
+                    {{ t('My account') }}
+                </Link>
                 <Link :href="settings().url" class="menu-item sm:hidden">
                     {{ t('Settings') }}
                 </Link>

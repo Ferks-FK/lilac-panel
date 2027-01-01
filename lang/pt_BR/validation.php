@@ -10,6 +10,11 @@ return [
     'unique' => 'Este :attribute já está em uso.',
 
     'attributes' => [
+        'db_host' => 'endereço',
+        'db_name' => 'nome do banco',
+        'db_password' => 'senha',
+        'db_port' => 'porta',
+        'db_user' => 'usuário',
         'email' => 'e-mail',
         'name' => 'nome',
         'password' => 'senha',

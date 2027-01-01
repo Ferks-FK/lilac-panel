@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\CheatEvent;
+use App\Models\PanelSettings;
 use App\Models\Player;
 use App\Models\Server;
 use App\Models\User;
@@ -16,6 +17,8 @@ class DashboardController extends Controller
 {
     public function __invoke(#[CurrentUser] User $user): Response
     {
+        defer(PanelSettings::cleanOncePerDay(...));
+
         $today = CheatEvent::visibleTo($user)->where('occurred_at', '>=', now()->subDay())->toBase()
             ->groupBy('server_id')->selectRaw('server_id, count(*) as times')->pluck('times', 'server_id');
 
@@ -23,6 +26,7 @@ class DashboardController extends Controller
             'summary' => $this->summary($user),
             'latest' => $this->latest($user),
             'review' => $this->review($user),
+            'review_rule' => ['days' => $user->review_days, 'min' => $user->review_min],
             'hidden' => $user->hidden_cheats ?? [],
             'servers' => Server::orderBy('name')->get()->map(fn (Server $server) => [
                 'id' => $server->id,
@@ -67,7 +71,7 @@ class DashboardController extends Controller
     }
 
     /**
-     * Players with something suspicious this week and no ban after it.
+     * Players with something suspicious lately and no ban after it.
      *
      * @return array<int, array<string, mixed>>
      */
@@ -76,13 +80,14 @@ class DashboardController extends Controller
         $rows = CheatEvent::visibleTo($user)->toBase()
             ->join('players', 'players.id', '=', 'cheat_events.player_id')
             ->whereIn('action', ['detected', 'signs'])
-            ->where('occurred_at', '>=', now()->subWeek())
+            ->where('occurred_at', '>=', now()->subDays($user->review_days))
             ->whereNotExists(fn ($bans) => $bans->from('cheat_events as bans')
                 ->whereColumn('bans.player_id', 'cheat_events.player_id')
                 ->whereColumn('bans.occurred_at', '>=', 'cheat_events.occurred_at')
                 ->where('bans.action', 'banned'))
             ->groupBy('players.id', 'players.name', 'players.steam_id')
             ->selectRaw('players.id, players.name, players.steam_id, count(*) as times, max(occurred_at) as last_at, group_concat(distinct cheat) as cheats')
+            ->having('times', '>=', $user->review_min)
             ->orderByDesc('times')->orderByDesc('last_at')->limit(5)->get();
 
         return $rows->map(fn (object $row) => [

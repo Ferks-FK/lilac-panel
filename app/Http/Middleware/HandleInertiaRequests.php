@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\PanelSettings;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -40,6 +41,7 @@ class HandleInertiaRequests extends Middleware
             'name' => config('app.name'),
             'locale' => app()->getLocale(),
             'user' => $request->user()?->only('id', 'name', 'role'),
+            'demo_url' => fn () => $request->user() ? PanelSettings::current()->demo_url : null,
         ];
     }
 }

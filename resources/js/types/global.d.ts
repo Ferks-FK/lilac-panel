@@ -19,10 +19,12 @@ declare module '@inertiajs/core' {
             name: string;
             locale: string;
             user: { id: number; name: string; role: 'owner' | 'admin' } | null;
+            demo_url: string | null;
             [key: string]: unknown;
         };
         flashDataType: {
             token?: { server: string; value: string };
+            codes?: string[];
         };
     }
 }

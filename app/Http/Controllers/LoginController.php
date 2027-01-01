@@ -2,10 +2,9 @@
 
 namespace App\Http\Controllers;
 
-use App\Enums\Role;
-use App\Http\Requests\AccountRequest;
 use App\Models\User;
 use App\Services\SteamLogin;
+use App\Services\TwoFactor;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -20,15 +19,7 @@ class LoginController extends Controller
 {
     public function show(): Response
     {
-        return Inertia::render(User::exists() ? 'Login' : 'FirstAccount');
-    }
-
-    /** The first account is the owner of the panel. */
-    public function setup(AccountRequest $request): RedirectResponse
-    {
-        Auth::login(User::create([...$request->validated(), 'role' => Role::Owner]), remember: true);
-
-        return $this->enter($request);
+        return Inertia::render('Login');
     }
 
     public function password(Request $request): RedirectResponse
@@ -43,30 +34,52 @@ class LoginController extends Controller
         // shortcut: behind a proxy everyone shares one count, set the trusted proxies in bootstrap/app.php then.
         $address = IpUtils::anonymize((string) $request->ip(), 0);
         // By id, because MySQL finds the same email written in many ways.
-        $account = User::where('email', $credentials['email'])->value('id') ?? sha1($credentials['email']);
+        $user = User::firstWhere('email', $credentials['email']);
+        $account = $user->id ?? sha1($credentials['email']);
         $limits = [
             "login:minute:{$address}" => [5, 60],
             "login:hour:{$address}" => [20, 3600],
             "login:account:{$account}" => [50, 3600],
         ];
 
-        foreach ($limits as $tries => [$max, $seconds]) {
-            if (RateLimiter::hit($tries, $seconds) > $max) {
-                throw ValidationException::withMessages([
-                    'email' => __('Too many tries. Try again in :minutes min.', [
-                        'minutes' => ceil(RateLimiter::availableIn($tries) / 60),
-                    ]),
-                ]);
-            }
-        }
+        $this->limit($limits, 'email');
 
-        if (! Auth::attempt($credentials, remember: true)) {
+        // The password first: an email without an account has to take the same time.
+        if (! Auth::validate($credentials) || ! $user) {
             throw ValidationException::withMessages(['email' => __('auth.failed')]);
         }
 
         array_map(RateLimiter::clear(...), array_keys($limits));
 
-        return $this->enter($request);
+        return $this->enter($request, $user);
+    }
+
+    public function showCode(Request $request): Response|RedirectResponse
+    {
+        return $this->waiting($request) ? Inertia::render('LoginCode') : to_route('login');
+    }
+
+    /** The second step. Only who passed the first one gets here. */
+    public function code(Request $request): RedirectResponse
+    {
+        $data = $request->validate(['code' => ['required', 'string', 'max:20']]);
+
+        if (! $user = $this->waiting($request)) {
+            return to_route('login');
+        }
+
+        // With 30 tries a day it takes years to guess one of a million codes.
+        $limits = ["code:minute:{$user->id}" => [5, 60], "code:day:{$user->id}" => [30, 86400]];
+        $this->limit($limits, 'code');
+
+        if (! TwoFactor::check($user, $data['code'])) {
+            throw ValidationException::withMessages(['code' => __('Wrong code. Use the one that the app shows now.')]);
+        }
+
+        array_map(RateLimiter::clear(...), array_keys($limits));
+        $request->session()->forget('login_code');
+
+        return $this->open($request, $user);
     }
 
     public function redirect(Request $request, SteamLogin $steam): RedirectResponse
@@ -91,23 +104,13 @@ class LoginController extends Controller
 
         $user = User::firstWhere('steam_id', $steamId);
 
-        if (! $user && User::doesntExist()) {
-            $user = User::create([
-                'name' => $steam->name($steamId) ?? $steamId,
-                'steam_id' => $steamId,
-                'role' => Role::Owner,
-            ]);
-        }
-
         if (! $user) {
             return to_route('login')->withErrors([
                 'steam' => __('This Steam account has no access to the panel (:id).', ['id' => $steamId]),
             ]);
         }
 
-        Auth::login($user, remember: true);
-
-        return $this->enter($request);
+        return $this->enter($request, $user);
     }
 
     public function logout(Request $request): RedirectResponse
@@ -119,10 +122,48 @@ class LoginController extends Controller
         return to_route('login');
     }
 
-    private function enter(Request $request): RedirectResponse
+    /** Who logs in right passes here, with a password or with Steam. */
+    private function enter(Request $request, User $user): RedirectResponse
     {
+        if (! $user->hasTwoFactor()) {
+            return $this->open($request, $user);
+        }
+
+        $request->session()->regenerate();
+        $request->session()->put('login_code', ['user' => $user->id, 'until' => now()->addMinutes(10)->getTimestamp()]);
+
+        return to_route('login.code');
+    }
+
+    private function open(Request $request, User $user): RedirectResponse
+    {
+        Auth::login($user, remember: true);
         $request->session()->regenerate();
 
         return redirect()->intended(route('dashboard'));
+    }
+
+    /** The account that still has to give the code. */
+    private function waiting(Request $request): ?User
+    {
+        $waiting = $request->session()->get('login_code');
+
+        return $waiting && $waiting['until'] > now()->getTimestamp() ? User::firstWhere('id', $waiting['user']) : null;
+    }
+
+    /**
+     * @param  array<string, array{int, int}>  $limits  Tries and seconds of each counter
+     */
+    private function limit(array $limits, string $field): void
+    {
+        foreach ($limits as $tries => [$max, $seconds]) {
+            if (RateLimiter::hit($tries, $seconds) > $max) {
+                throw ValidationException::withMessages([
+                    $field => __('Too many tries. Try again in :minutes min.', [
+                        'minutes' => ceil(RateLimiter::availableIn($tries) / 60),
+                    ]),
+                ]);
+            }
+        }
     }
 }

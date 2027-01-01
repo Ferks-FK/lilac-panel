@@ -1,16 +1,30 @@
 <script setup lang="ts">
+import { Link, usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
 import ActionBadge from '@/components/ActionBadge.vue';
 import AppModal from '@/components/AppModal.vue';
 import { useCheats } from '@/lib/cheats';
 import { useText } from '@/lib/text';
+import { show as playerPage } from '@/routes/players';
 import type { CheatEvent } from '@/types/events';
 
-const props = defineProps<{ event?: CheatEvent }>();
+// Alone: the page already shows only this player.
+const props = defineProps<{ event?: CheatEvent; alone?: boolean }>();
 const emit = defineEmits<{ close: [] }>();
 
+const page = usePage();
 const { t, number, dateTime, duration } = useText();
 const { cheatName, measured } = useCheats();
+
+/** The demo of the match, when the owner told where they are. */
+const demo = computed(() =>
+    props.event?.match_id
+        ? page.props.demo_url?.replaceAll(
+              '{match}',
+              encodeURIComponent(props.event.match_id),
+          )
+        : undefined,
+);
 
 const sections = computed(() => {
     const event = props.event;
@@ -45,6 +59,7 @@ const sections = computed(() => {
                           ? duration(event.ban_minutes)
                           : t('Permanent'),
                 ),
+                line('IP', event.ip),
                 line(t('Game'), event.game),
                 line('Lilac', event.lilac),
             ],
@@ -99,7 +114,7 @@ const sections = computed(() => {
                     </template>
                 </dl>
             </section>
-            <div class="mt-6 flex justify-end">
+            <div class="mt-6 flex flex-wrap justify-end gap-3">
                 <button
                     type="button"
                     class="button button-quiet"
@@ -107,6 +122,20 @@ const sections = computed(() => {
                 >
                     {{ t('Close') }}
                 </button>
+                <Link
+                    v-if="event.steam_id && !alone"
+                    :href="playerPage(event.steam_id).url"
+                    class="button button-quiet"
+                    >{{ t('See history') }}</Link
+                >
+                <a
+                    v-if="demo"
+                    :href="demo"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="button"
+                    >{{ t('Open demo') }}</a
+                >
             </div>
         </template>
     </AppModal>

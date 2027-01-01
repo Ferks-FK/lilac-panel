@@ -3,43 +3,27 @@
 Web panel for the detections of the [Lilac](https://github.com/Ferks-FK/sm-plugin-lilac) anti-cheat.
 Every game server sends what it detects, and the panel keeps it in one place.
 
-Work in progress. Ready so far: a dashboard, the detections with filters (all or by server), login with email and password or with Steam, users, settings where each administrator chooses the detections to see, game servers with a token each, and the API that receives the detections.
+Work in progress. Ready so far: a dashboard, the detections with filters (all or by server), login with email and password or with Steam, users, settings where each administrator chooses the detections to see and the owner sets the link to the demos, how the Discord messages of the plugin look and how long to keep the data, login in two steps, game servers with a token each, and the API that receives the detections.
 
 ## Requirements
 
 - PHP 8.3 or newer and Composer
-- Node 22 or newer, to build the pages
 - SQLite, MySQL or MariaDB
 
 ## Install
 
+Download the panel, point your web server at its `public` folder and run:
+
 ```
 composer install
-npm install
-npm run build
-cp .env.example .env
-php artisan key:generate
-php artisan migrate
 ```
 
-On a public server, set `APP_ENV=production`, `APP_DEBUG=false` and `APP_URL` in `.env`, and use HTTPS.
+Then open the panel in the browser. The installer tests the database, creates the tables and the account of the owner, and turns itself off.
+**Do it right away: until then, anyone who opens the page can install it.**
 
-**Open it right after installing: the first account, made there or by logging in with Steam, becomes the owner.**
-Add the other administrators in **Users**. For now all of them can do everything, except delete the owner.
+To update, download the new version and run `composer install` again.
 
-### Security
-
-- In production the panel only answers at the address of `APP_URL`. With another address in the browser, it shows an error.
-- Wrong passwords: 5 tries a minute and 20 an hour for each address, 50 an hour for each account. The login with Steam keeps working.
-- Update it often: `composer audit` and `npm audit` tell if a library has a known hole.
-
-## Run on your PC
-
-```
-php artisan serve
-```
-
-Then open http://127.0.0.1:8000.
+Add the other administrators in **Users**. All of them can do everything, except change or delete the owner, and change the settings of the whole panel.
 
 ## Connect a game server
 

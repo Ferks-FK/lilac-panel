@@ -73,8 +73,7 @@ class DashboardTest extends TestCase
             ->where('latest.0.action', 'banned')
             ->where('latest.0.server.name', 'Versus 1')
             ->where('latest.2.player', null)
-            ->where('latest.3.player', 'Ana')
-            ->missing('latest.0.ip'));
+            ->where('latest.3.player', 'Ana'));
     }
 
     public function test_who_was_detected_and_not_banned_after_it_is_to_review(): void

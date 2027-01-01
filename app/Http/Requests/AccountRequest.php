@@ -2,19 +2,12 @@
 
 namespace App\Http\Requests;
 
-use App\Models\User;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
 
 class AccountRequest extends FormRequest
 {
-    /** Without a login only the first account can be made. This runs before the rules, they tell if an email exists. */
-    public function authorize(): bool
-    {
-        return $this->user() !== null || User::doesntExist();
-    }
-
     protected function prepareForValidation(): void
     {
         // Not every database ignores the case when it looks for an email.

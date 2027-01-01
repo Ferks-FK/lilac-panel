@@ -35,7 +35,7 @@ class ServerTest extends TestCase
 
         $this->assertSame(hash('sha256', $token), Server::sole()->token_hash);
         $this->get('/servers')->assertInertia(fn (Assert $page) => $page->missingFlash('token'));
-        $this->withToken($token)->getJson('/api/v1/ping')->assertOk()->assertExactJson(['server' => 'Versus 1']);
+        $this->withToken($token)->getJson('/api/v1/ping')->assertOk()->assertJson(['server' => 'Versus 1']);
     }
 
     public function test_a_server_needs_a_name(): void

@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Enums\Role;
 use App\Models\User;
+use App\Services\TwoFactor;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Request;
@@ -19,14 +20,11 @@ class LoginTest extends TestCase
     private const STEAM_ID = '76561198000000001';
 
     /** Comes back from Steam like a browser does. $changes edits the answer. */
-    private function comeBack(array $changes = [], string $steamSays = 'is_valid:true', ?string $name = 'Ana <b>'): TestResponse
+    private function comeBack(array $changes = [], string $steamSays = 'is_valid:true'): TestResponse
     {
         Http::preventStrayRequests();
         Http::fake([
             'steamcommunity.com/openid/login' => Http::response("ns:http://specs.openid.net/auth/2.0\n{$steamSays}\n"),
-            'steamcommunity.com/profiles/*' => $name === null
-                ? Http::response('', 503)
-                : Http::response("<?xml version=\"1.0\"?><profile><steamID><![CDATA[{$name}]]></steamID></profile>"),
         ]);
 
         $steamPage = $this->get('/login/steam')->assertRedirectContains('https://steamcommunity.com/openid/login?')->headers->get('Location');
@@ -46,27 +44,12 @@ class LoginTest extends TestCase
         ]));
     }
 
-    public function test_the_first_one_to_log_in_is_the_owner(): void
-    {
-        $this->comeBack()->assertRedirect('/');
-
-        $user = User::sole();
-        $this->assertAuthenticatedAs($user);
-        $this->assertSame([self::STEAM_ID, 'Ana <b>', Role::Owner], [$user->steam_id, $user->name, $user->role]);
-        Http::assertSent(fn (Request $request) => $request->isForm()
-            && $request['openid.mode'] === 'check_authentication'
-            && $request['openid.sig'] === 'abc='
-            && $request['openid.claimed_id'] === 'https://steamcommunity.com/openid/id/'.self::STEAM_ID);
-    }
-
     public function test_a_stranger_has_no_access(): void
     {
-        User::factory()->create();
-
         $this->comeBack()->assertRedirect('/login')->assertSessionHasErrors('steam');
 
         $this->assertGuest();
-        $this->assertDatabaseCount('users', 1);
+        $this->assertDatabaseCount('users', 0);
     }
 
     public function test_a_known_user_logs_in_and_keeps_the_name_and_role(): void
@@ -77,13 +60,18 @@ class LoginTest extends TestCase
 
         $this->assertAuthenticatedAs($user);
         $this->assertSame(['Written by the owner', Role::Admin], [$user->refresh()->name, $user->role]);
+        Http::assertSent(fn (Request $request) => $request->isForm()
+            && $request['openid.mode'] === 'check_authentication'
+            && $request['openid.sig'] === 'abc='
+            && $request['openid.claimed_id'] === 'https://steamcommunity.com/openid/id/'.self::STEAM_ID);
     }
 
-    public function test_it_works_when_the_steam_profile_does_not_answer(): void
+    public function test_steam_also_asks_for_the_code(): void
     {
-        $this->comeBack(name: null)->assertRedirect('/');
+        TwoFactor::turnOn(User::factory()->create(['steam_id' => self::STEAM_ID]), TwoFactor::secret(), 0);
 
-        $this->assertSame(self::STEAM_ID, User::sole()->name);
+        $this->comeBack()->assertRedirect('/login/code');
+        $this->assertGuest();
     }
 
     public function test_bad_answers_are_refused(): void
@@ -126,6 +114,7 @@ class LoginTest extends TestCase
 
     public function test_the_browser_stays_logged_in_after_the_session_ends(): void
     {
+        User::factory()->create(['steam_id' => self::STEAM_ID]);
         $this->comeBack();
         $name = Auth::getRecallerName();
         $cookie = Auth::getCookieJar()->queued($name)->getValue();

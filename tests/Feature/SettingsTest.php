@@ -61,6 +61,7 @@ class SettingsTest extends TestCase
             $this->get("{$list}?cheat=convar")->assertInertia(fn (Assert $page) => $page->where('events.total', 2)->where('hidden', []));
         }
 
+        $this->flushSession();
         $this->actingAs(User::factory()->create())->get('/detections')
             ->assertInertia(fn (Assert $page) => $page->where('events.total', 3)->where('hidden', []));
     }

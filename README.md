@@ -3,7 +3,7 @@
 Web panel for the detections of the [Lilac](https://github.com/Ferks-FK/sm-plugin-lilac) anti-cheat.
 Every game server sends what it detects, and the panel keeps it in one place.
 
-Work in progress. Ready so far: a dashboard, login with email and password or with Steam, users, game servers with a token each, and the API that receives the detections.
+Work in progress. Ready so far: a dashboard, the detections with filters (all or by server), login with email and password or with Steam, users, game servers with a token each, and the API that receives the detections.
 
 ## Requirements
 

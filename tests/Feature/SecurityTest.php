@@ -73,13 +73,15 @@ class SecurityTest extends TestCase
     {
         $name = '</script><script>alert(1)</script><img src=x onerror=alert(1)>';
         $player = Player::create(['steam_id' => '76561198000000000', 'name' => $name]);
+        $server = Server::factory()->create(['name' => $name]);
         CheatEvent::create([
-            'server_id' => Server::factory()->create(['name' => $name])->id, 'player_id' => $player->id, 'player_name' => $name,
+            'server_id' => $server->id, 'player_id' => $player->id, 'player_name' => $name,
             'event_id' => 'a', 'occurred_at' => now(), 'action' => '<script>alert(1)', 'cheat' => '<script>alert(1)', 'map' => $name,
+            'evidence' => ['message' => $name],
         ]);
         $this->actingAs(User::factory()->create(['name' => $name]));
 
-        foreach (['/', '/servers', '/users'] as $page) {
+        foreach (['/', '/detections', "/servers/{$server->id}", '/detections?search='.urlencode($name), '/servers', '/users'] as $page) {
             $this->get($page)->assertOk()->assertDontSee('<script>alert', false)->assertDontSee('<img src=x', false);
         }
     }

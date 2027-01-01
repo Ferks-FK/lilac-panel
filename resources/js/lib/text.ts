@@ -44,5 +44,21 @@ export function useText() {
         return format.format(Math.ceil(seconds), 'second');
     }
 
-    return { t, number, dateTime, ago };
+    /** "15 minutes", "1 day" */
+    function duration(minutes: number) {
+        const [unit, size] =
+            minutes % 1440 === 0
+                ? ['day', 1440]
+                : minutes % 60 === 0
+                  ? ['hour', 60]
+                  : ['minute', 1];
+
+        return new Intl.NumberFormat(language(), {
+            style: 'unit',
+            unit,
+            unitDisplay: 'long',
+        }).format(minutes / size);
+    }
+
+    return { t, number, dateTime, ago, duration };
 }

@@ -1,27 +1,25 @@
 <script setup lang="ts">
 import { Link, usePoll } from '@inertiajs/vue3';
+import { ref } from 'vue';
+import ActionBadge from '@/components/ActionBadge.vue';
 import AppLayout from '@/components/AppLayout.vue';
 import AppTime from '@/components/AppTime.vue';
+import EventDetails from '@/components/EventDetails.vue';
 import { useCheats } from '@/lib/cheats';
 import { useText } from '@/lib/text';
-import { index as serversPage } from '@/routes/servers';
+import { index as detections } from '@/routes/detections';
+import { index as serversPage, show } from '@/routes/servers';
+import type { CheatEvent } from '@/types/events';
 
 type Count = { total: number; today: number };
 
 defineProps<{
     summary: { detections: Count; bans: Count; players: Count };
-    latest: {
-        id: number;
-        player: string | null;
-        action: string;
-        cheat: string;
-        server: string;
-        map: string | null;
-        occurred_at: string;
-    }[];
+    latest: CheatEvent[];
     review: {
         id: number;
-        player: string;
+        player: string | null;
+        steam_id: string;
         cheats: string[];
         times: number;
         last_at: string;
@@ -36,7 +34,8 @@ defineProps<{
 }>();
 
 const { t, number } = useText();
-const { cheatName, actionName } = useCheats();
+const { cheatName } = useCheats();
+const opened = ref<CheatEvent>();
 
 usePoll(30000);
 </script>
@@ -97,11 +96,18 @@ usePoll(30000);
             class="mt-4 grid items-start gap-4 lg:mt-6 lg:gap-6 xl:grid-cols-[3fr_2fr]"
         >
             <section class="rounded-lg border border-line bg-surface">
-                <h2
-                    class="border-b border-line px-4 py-3 text-lg font-bold lg:px-5"
+                <div
+                    class="flex items-center justify-between gap-4 border-b border-line px-4 py-3 lg:px-5"
                 >
-                    {{ t('Latest detections') }}
-                </h2>
+                    <h2 class="text-lg font-bold">
+                        {{ t('Latest detections') }}
+                    </h2>
+                    <Link
+                        :href="detections().url"
+                        class="text-accent underline underline-offset-4"
+                        >{{ t('See all') }}</Link
+                    >
+                </div>
                 <p v-if="!latest.length" class="px-4 py-6 text-muted lg:px-5">
                     {{ t('Nothing yet. What Lilac detects shows up here.') }}
                 </p>
@@ -109,29 +115,24 @@ usePoll(30000);
                     <li
                         v-for="event in latest"
                         :key="event.id"
-                        class="flex items-start justify-between gap-4 px-4 py-3 lg:px-5"
+                        class="flex cursor-pointer items-start justify-between gap-4 px-4 py-3 hover:bg-page lg:px-5"
+                        @click="opened = event"
                     >
                         <div class="min-w-0">
                             <p class="flex flex-wrap items-center gap-x-2">
-                                <span class="font-bold wrap-anywhere">{{
-                                    event.player ?? t('Unknown player')
-                                }}</span>
-                                <span
-                                    class="rounded-md border px-2 text-sm"
-                                    :class="
-                                        event.action === 'banned' ||
-                                        event.action === 'kicked'
-                                            ? 'border-danger/40 text-danger'
-                                            : 'border-line text-muted'
-                                    "
-                                    >{{ actionName(event.action) }}</span
+                                <button
+                                    type="button"
+                                    class="text-left font-bold wrap-anywhere hover:underline"
                                 >
+                                    {{ event.player ?? t('Unknown player') }}
+                                </button>
+                                <ActionBadge :action="event.action" />
                             </p>
                             <p class="text-sm wrap-anywhere text-muted">
                                 <span class="text-ink">{{
                                     cheatName(event.cheat)
                                 }}</span>
-                                · {{ event.server }}
+                                · {{ event.server.name }}
                                 <template v-if="event.map">
                                     · {{ event.map }}</template
                                 >
@@ -170,9 +171,15 @@ usePoll(30000);
                             class="flex items-start justify-between gap-4 px-4 py-3 lg:px-5"
                         >
                             <div class="min-w-0">
-                                <p class="font-bold wrap-anywhere">
-                                    {{ item.player }}
-                                </p>
+                                <Link
+                                    :href="
+                                        detections({
+                                            query: { search: item.steam_id },
+                                        }).url
+                                    "
+                                    class="font-bold wrap-anywhere hover:underline"
+                                    >{{ item.player ?? item.steam_id }}</Link
+                                >
                                 <p class="text-sm text-muted">
                                     <span class="text-ink">{{
                                         item.cheats.map(cheatName).join(', ')
@@ -212,9 +219,11 @@ usePoll(30000);
                             class="flex items-start justify-between gap-4 px-4 py-3 lg:px-5"
                         >
                             <div class="min-w-0">
-                                <p class="font-bold wrap-anywhere">
-                                    {{ server.name }}
-                                </p>
+                                <Link
+                                    :href="show(server.id).url"
+                                    class="font-bold wrap-anywhere hover:underline"
+                                    >{{ server.name }}</Link
+                                >
                                 <p class="text-sm text-muted">
                                     {{ t('Last contact') }}:
                                     <AppTime :value="server.last_seen_at" />
@@ -232,5 +241,7 @@ usePoll(30000);
                 </section>
             </div>
         </div>
+
+        <EventDetails :event="opened" @close="opened = undefined" />
     </AppLayout>
 </template>

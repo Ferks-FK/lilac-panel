@@ -21,6 +21,7 @@ class DashboardTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        $this->freezeSecond();
         $this->server = Server::factory()->create(['name' => 'Versus 1']);
     }
 
@@ -70,7 +71,7 @@ class DashboardTest extends TestCase
             ->missing('servers.0.token_hash')
             ->has('latest', 4)
             ->where('latest.0.action', 'banned')
-            ->where('latest.0.server', 'Versus 1')
+            ->where('latest.0.server.name', 'Versus 1')
             ->where('latest.2.player', null)
             ->where('latest.3.player', 'Ana')
             ->missing('latest.0.ip'));

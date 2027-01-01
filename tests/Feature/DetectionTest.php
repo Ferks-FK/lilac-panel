@@ -1,0 +1,139 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\CheatEvent;
+use App\Models\Player;
+use App\Models\Server;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\Testing\AssertableInertia as Assert;
+use Tests\TestCase;
+
+class DetectionTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private Server $one;
+
+    private Server $two;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->actingAs(User::factory()->create());
+        $this->one = Server::factory()->create(['name' => 'Versus 1']);
+        $this->two = Server::factory()->create(['name' => 'Versus 2']);
+    }
+
+    /**
+     * @param  array<string, mixed>  $more
+     */
+    private function event(Server $server, string $player, array $more = []): CheatEvent
+    {
+        $number = CheatEvent::count();
+
+        return CheatEvent::create([
+            'server_id' => $server->id, 'event_id' => "e{$number}", 'player_name' => $player,
+            'occurred_at' => now()->subMinutes(1000 - $number), 'action' => 'detected', 'cheat' => 'aimbot', ...$more,
+        ]);
+    }
+
+    /**
+     * @param  list<string>  $players
+     */
+    private function assertPlayers(array $players, string $address): void
+    {
+        $this->get($address)->assertOk()->assertInertia(fn (Assert $page) => $page
+            ->component('Detections')
+            ->where('events.total', count($players))
+            ->where('events.rows', fn ($rows) => $rows->pluck('player')->all() === $players));
+    }
+
+    public function test_the_newest_come_first_with_all_the_details(): void
+    {
+        $this->event($this->one, 'Old');
+        $player = Player::create(['steam_id' => '76561198000000000', 'name' => 'New']);
+        $this->event($this->two, 'New', [
+            'player_id' => $player->id, 'ip' => '203.0.113.7', 'map' => 'c1m4_atrium', 'demo_tick' => 60232,
+            'match_id' => '710d6837', 'evidence' => ['signs' => ['aim_shake'], 'hits' => 40],
+        ]);
+
+        $this->assertPlayers(['New', 'Old'], '/detections');
+        $this->get('/detections')->assertInertia(fn (Assert $page) => $page
+            ->where('events.rows.0.steam_id', '76561198000000000')
+            ->where('events.rows.0.server.name', 'Versus 2')
+            ->where('events.rows.0.demo_tick', 60232)
+            ->where('events.rows.0.evidence', ['signs' => ['aim_shake'], 'hits' => 40])
+            ->missing('events.rows.0.ip'));
+    }
+
+    public function test_a_server_shows_only_its_own(): void
+    {
+        $this->event($this->one, 'One');
+        $this->event($this->two, 'Two');
+
+        $this->assertPlayers(['One'], "/servers/{$this->one->id}");
+        $this->assertPlayers(['One'], "/servers/{$this->one->id}?server={$this->two->id}");
+        $this->get("/servers/{$this->one->id}")->assertInertia(fn (Assert $page) => $page->where('server.name', 'Versus 1'));
+        $this->get('/servers/999')->assertNotFound();
+    }
+
+    public function test_filters(): void
+    {
+        $this->event($this->one, 'Ana', ['cheat' => 'bhop']);
+        $this->event($this->two, 'Beto', ['action' => 'banned']);
+        $this->event($this->two, 'Caio', ['action' => 'banned', 'cheat' => 'bhop']);
+
+        $this->assertPlayers(['Caio', 'Beto'], "/detections?server={$this->two->id}");
+        $this->assertPlayers(['Caio', 'Ana'], '/detections?cheat=bhop');
+        $this->assertPlayers(['Caio'], '/detections?cheat=bhop&action=banned');
+        $this->assertPlayers([], "/detections?cheat=bhop&action=banned&server={$this->one->id}");
+        $this->get('/detections')->assertInertia(fn (Assert $page) => $page
+            ->where('options.cheats', ['aimbot', 'bhop'])
+            ->where('options.actions', ['banned', 'detected']));
+    }
+
+    public function test_search_by_name_or_steam_id(): void
+    {
+        $player = Player::create(['steam_id' => '76561198000000001', 'name' => 'Other name now']);
+        $this->event($this->one, '100% legit_player!', ['player_id' => $player->id]);
+        $this->event($this->one, '1000 legitXplayer');
+
+        $this->assertPlayers(['100% legit_player!'], '/detections?search='.urlencode('100%'));
+        $this->assertPlayers(['100% legit_player!'], '/detections?search=t_p');
+        $this->assertPlayers(['100% legit_player!'], '/detections?search=R!');
+        $this->assertPlayers(['1000 legitXplayer', '100% legit_player!'], '/detections?search=LEGIT');
+        $this->assertPlayers(['100% legit_player!'], '/detections?search=76561198000000001');
+        $this->assertPlayers(['100% legit_player!'], '/detections?search=STEAM_1:1:19867136');
+        $this->assertPlayers([], '/detections?search=STEAM_1:0:19867136');
+    }
+
+    public function test_pages_keep_the_filters(): void
+    {
+        foreach (range(1, 27) as $i) {
+            $this->event($this->one, "Player {$i}", ['cheat' => 'bhop']);
+        }
+
+        $this->get('/detections?cheat=bhop')->assertInertia(fn (Assert $page) => $page
+            ->has('events.rows', 25)->where('events.pages', 2)->where('events.previous', null)
+            ->where('events.next', url('/detections?cheat=bhop&page=2')));
+        $this->get('/detections?cheat=bhop&page=2')->assertInertia(fn (Assert $page) => $page
+            ->where('events.rows.1.player', 'Player 1')->where('events.next', null));
+    }
+
+    public function test_a_strange_address_shows_an_empty_list_and_not_an_error(): void
+    {
+        $this->event($this->one, 'Ana');
+
+        foreach ([
+            'search[]=x&cheat[a]=b&server[]=1&action[]=1' => 1, 'page=-1' => 1, 'page[]=2' => 1,
+            'search=%FF%FE' => 0, 'server=abc' => 0, 'cheat='.str_repeat('a', 5000) => 0,
+            'search='.urlencode("' or 1=1 -- ") => 0, 'server='.urlencode('1 or 1=1 -- ').'&cheat=x' => 0,
+            'page=99999999999999999999' => 1, 'page=9223372036854775807' => 1,
+        ] as $query => $total) {
+            $this->get("/detections?{$query}")->assertOk()
+                ->assertInertia(fn (Assert $page) => $page->where('events.total', $total));
+        }
+    }
+}

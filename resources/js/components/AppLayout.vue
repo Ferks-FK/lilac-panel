@@ -7,10 +7,14 @@ import LilacMark from '@/components/LilacMark.vue';
 import LocaleSwitch from '@/components/LocaleSwitch.vue';
 import { useText } from '@/lib/text';
 import { dashboard, logout } from '@/routes';
+import { index as detections } from '@/routes/detections';
 import { index as servers } from '@/routes/servers';
 import { index as users } from '@/routes/users';
 
-defineProps<{ title: string }>();
+defineProps<{
+    title: string;
+    parent?: { text: string; href: string };
+}>();
 
 const page = usePage();
 const { t } = useText();
@@ -21,9 +25,17 @@ const links = computed(() => [
         icon: 'dashboard' as const,
         text: t('Dashboard'),
     },
+    {
+        href: detections().url,
+        icon: 'list' as const,
+        text: t('Detections'),
+    },
     { href: servers().url, icon: 'server' as const, text: t('Servers') },
     { href: users().url, icon: 'users' as const, text: t('Users') },
 ]);
+
+const isCurrent = (href: string) =>
+    href === dashboard().url ? page.url === href : page.url.startsWith(href);
 </script>
 
 <template>
@@ -46,14 +58,14 @@ const links = computed(() => [
                 Lilac
             </Link>
             <nav
-                class="order-last flex w-full [scrollbar-width:none] gap-1 overflow-x-auto lg:order-none lg:grow lg:flex-col"
+                class="order-last flex w-full [scrollbar-width:none] overflow-x-auto sm:gap-1 lg:order-none lg:grow lg:flex-col"
             >
                 <Link
                     v-for="link in links"
                     :key="link.href"
                     :href="link.href"
-                    class="flex h-11 items-center gap-3 rounded-md px-3 text-muted hover:bg-page hover:text-ink aria-[current=page]:bg-accent/15 aria-[current=page]:font-bold aria-[current=page]:text-ink lg:h-10"
-                    :aria-current="page.url === link.href ? 'page' : undefined"
+                    class="flex h-11 items-center gap-3 rounded-md px-2 text-[0.9375rem] text-muted hover:bg-page hover:text-ink aria-[current=page]:bg-accent/15 aria-[current=page]:font-bold aria-[current=page]:text-ink sm:px-3 sm:text-base lg:h-10"
+                    :aria-current="isCurrent(link.href) ? 'page' : undefined"
                 >
                     <AppIcon :name="link.icon" class="hidden sm:block" />
                     {{ link.text }}
@@ -91,7 +103,17 @@ const links = computed(() => [
             <div
                 class="flex min-h-16 flex-wrap items-center justify-between gap-3 border-b border-line bg-surface px-4 py-3 lg:px-8"
             >
-                <h1 class="text-xl font-bold">{{ title }}</h1>
+                <h1 class="text-xl font-bold wrap-anywhere">
+                    <template v-if="parent">
+                        <Link
+                            :href="parent.href"
+                            class="font-normal text-muted hover:text-ink"
+                            >{{ parent.text }}</Link
+                        >
+                        <span class="font-normal text-muted"> / </span>
+                    </template>
+                    {{ title }}
+                </h1>
                 <slot name="actions" />
             </div>
             <div class="p-4 lg:p-8">

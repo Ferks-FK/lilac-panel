@@ -51,8 +51,12 @@ It is not a website with a brand to show.
 The summary numbers are one panel split by lines, without icons. Under it, what happened on the left, what needs
 a decision and the servers on the right. It only shows what the plugin sent.
 
+## Detections
+
+- One table for all servers and for one server. The filters are in the bar above it and stay in the address, so a list can be sent to another admin.
+- The row has only what helps to choose. A click opens a window with everything that the plugin sent, also codes that the panel does not know yet.
+- On a phone: player with the cheat below, result with the time below.
+
 ## Next pages
 
-- **Detections:** a dense table with the filters in the bar above it. Aimbot by bullet shows a strip with
-  one mark per bullet, the suspicious ones in lilac. It is the evidence itself, not decoration.
 - **Player:** the history is the page. Status and notes stay at its side.

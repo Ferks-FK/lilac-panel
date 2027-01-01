@@ -15,9 +15,15 @@ use Illuminate\Support\Carbon;
  * @property Carbon $occurred_at
  * @property string $action
  * @property string $cheat
+ * @property int|null $detection
+ * @property int|null $ban_minutes
  * @property string|null $player_name
  * @property string|null $ip
+ * @property string|null $game
  * @property string|null $map
+ * @property string|null $match_id
+ * @property int|null $demo_tick
+ * @property string|null $lilac
  * @property array<string, mixed>|null $connection
  * @property array<string, mixed>|null $evidence
  */
@@ -50,5 +56,24 @@ class CheatEvent extends Model
     public function player(): BelongsTo
     {
         return $this->belongsTo(Player::class);
+    }
+
+    /**
+     * What the pages show. Without the IP.
+     *
+     * @return array<string, mixed>
+     */
+    public function details(): array
+    {
+        return [
+            ...$this->only([
+                'id', 'action', 'cheat', 'detection', 'ban_minutes', 'game', 'map',
+                'match_id', 'demo_tick', 'lilac', 'connection', 'evidence',
+            ]),
+            'player' => $this->player_name,
+            'steam_id' => $this->player?->steam_id,
+            'server' => $this->server->only(['id', 'name']),
+            'occurred_at' => $this->occurred_at->toIso8601String(),
+        ];
     }
 }

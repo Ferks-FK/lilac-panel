@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DetectionController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\ServerController;
 use App\Http\Controllers\UserController;
@@ -21,8 +22,10 @@ Route::middleware('guest')->group(function () {
 
 Route::middleware('auth')->group(function () {
     Route::get('/', DashboardController::class)->name('dashboard');
+    Route::get('detections', [DetectionController::class, 'index'])->name('detections.index');
     Route::post('logout', [LoginController::class, 'logout'])->name('logout');
     Route::get('servers', [ServerController::class, 'index'])->name('servers.index');
+    Route::get('servers/{server}', [DetectionController::class, 'server'])->name('servers.show');
     Route::post('servers', [ServerController::class, 'store'])->name('servers.store');
     Route::delete('servers/{server}', [ServerController::class, 'destroy'])->name('servers.destroy');
     Route::post('servers/{server}/token', [ServerController::class, 'renewToken'])->name('servers.token.renew');

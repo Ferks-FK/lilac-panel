@@ -16,6 +16,13 @@ function sync() {
     }
 }
 
+/** The browser tells it late, the window can be open again with something else. */
+function closed() {
+    if (!dialog.value?.open) {
+        emit('close');
+    }
+}
+
 onMounted(sync);
 watch(() => props.open, sync, { flush: 'post' });
 </script>
@@ -27,7 +34,7 @@ watch(() => props.open, sync, { flush: 'post' });
         :closedby="locked ? 'none' : 'any'"
         class="m-auto w-[min(32rem,calc(100vw-2rem))] rounded-lg border border-line bg-surface text-ink backdrop:bg-black/50"
         @cancel="locked && $event.preventDefault()"
-        @close="emit('close')"
+        @close="closed"
     >
         <div class="p-6">
             <h2 :id="id" class="text-xl font-bold wrap-anywhere">

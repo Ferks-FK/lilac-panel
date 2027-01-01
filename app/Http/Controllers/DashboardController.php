@@ -60,15 +60,7 @@ class DashboardController extends Controller
     {
         return CheatEvent::with('server:id,name', 'player:id,steam_id')
             ->latest('occurred_at')->latest('id')->limit(10)->get()
-            ->map(fn (CheatEvent $event) => [
-                'id' => $event->id,
-                'player' => $event->player_name ?? $event->player?->steam_id,
-                'action' => $event->action,
-                'cheat' => $event->cheat,
-                'server' => $event->server->name,
-                'map' => $event->map,
-                'occurred_at' => $event->occurred_at->toIso8601String(),
-            ])->all();
+            ->map(fn (CheatEvent $event) => $event->details())->all();
     }
 
     /**
@@ -92,7 +84,8 @@ class DashboardController extends Controller
 
         return $rows->map(fn (object $row) => [
             'id' => $row->id,
-            'player' => $row->name ?? $row->steam_id,
+            'player' => $row->name,
+            'steam_id' => $row->steam_id,
             'cheats' => explode(',', $row->cheats),
             'times' => $row->times,
             'last_at' => Carbon::parse($row->last_at, 'UTC')->toIso8601String(),

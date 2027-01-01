@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { router, useForm, usePage, usePoll } from '@inertiajs/vue3';
+import { Link, router, useForm, usePage, usePoll } from '@inertiajs/vue3';
 import { ref, useTemplateRef, watch } from 'vue';
 import AppField from '@/components/AppField.vue';
 import AppIcon from '@/components/AppIcon.vue';
@@ -9,7 +9,7 @@ import AppModal from '@/components/AppModal.vue';
 import AppTime from '@/components/AppTime.vue';
 import ConfirmDialog from '@/components/ConfirmDialog.vue';
 import { useText } from '@/lib/text';
-import { destroy, store } from '@/routes/servers';
+import { destroy, show, store } from '@/routes/servers';
 import { renew, revoke } from '@/routes/servers/token';
 
 type Server = {
@@ -169,7 +169,11 @@ function remove(server: Server) {
                             scope="row"
                             class="w-full px-4 py-3 font-bold wrap-anywhere md:w-auto lg:px-5"
                         >
-                            {{ server.name }}
+                            <Link
+                                :href="show(server.id).url"
+                                class="text-accent underline underline-offset-4"
+                                >{{ server.name }}</Link
+                            >
                             <AppTime
                                 :value="server.last_seen_at"
                                 class="block text-sm font-normal text-muted md:hidden"

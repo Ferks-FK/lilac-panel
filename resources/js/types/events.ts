@@ -1,0 +1,19 @@
+/** What docs/panel-api.md of Lilac sends. */
+export type CheatEvent = {
+    id: number;
+    player: string | null;
+    steam_id: string | null;
+    action: string;
+    cheat: string;
+    detection: number | null;
+    ban_minutes: number | null;
+    server: { id: number; name: string };
+    game: string | null;
+    map: string | null;
+    match_id: string | null;
+    demo_tick: number | null;
+    lilac: string | null;
+    connection: Record<string, unknown> | null;
+    evidence: Record<string, unknown> | null;
+    occurred_at: string;
+};

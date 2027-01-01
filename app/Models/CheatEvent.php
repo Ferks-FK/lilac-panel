@@ -2,7 +2,9 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Unguarded;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
@@ -56,6 +58,17 @@ class CheatEvent extends Model
     public function player(): BelongsTo
     {
         return $this->belongsTo(Player::class);
+    }
+
+    /**
+     * Without the cheats that this account turned off in the settings.
+     *
+     * @param  Builder<CheatEvent>  $events
+     */
+    #[Scope]
+    protected function visibleTo(Builder $events, User $user): void
+    {
+        $events->whereNotIn('cheat_events.cheat', $user->hidden_cheats ?? []);
     }
 
     /**

@@ -152,5 +152,13 @@
     "Weapon": "Arma",
     "What Lilac measured": "O que o Lilac mediu",
     "When": "Quando",
-    "Without answer": "Sem resposta"
+    "Without answer": "Sem resposta",
+    "Settings": "Configurações",
+    "Detections you see": "Detecções que você vê",
+    "What you turn off leaves your dashboard and your list. It is still saved, the other administrators still see it, and the cheat filter still finds it.": "O que você desmarcar sai do seu dashboard e da sua lista. Continua sendo gravado, os outros administradores continuam vendo, e o filtro de cheats ainda encontra.",
+    "Received: :count": "Recebidas: :count",
+    "Save": "Salvar",
+    "Saved.": "Salvo.",
+    "Hidden by your settings: :cheats.": "Ocultas nas suas configurações: :cheats.",
+    "Change": "Alterar"
 }

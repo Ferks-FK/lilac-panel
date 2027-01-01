@@ -9,6 +9,7 @@ import { useText } from '@/lib/text';
 import { dashboard, logout } from '@/routes';
 import { index as detections } from '@/routes/detections';
 import { index as servers } from '@/routes/servers';
+import { edit as settings } from '@/routes/settings';
 import { index as users } from '@/routes/users';
 
 defineProps<{
@@ -32,6 +33,13 @@ const links = computed(() => [
     },
     { href: servers().url, icon: 'server' as const, text: t('Servers') },
     { href: users().url, icon: 'users' as const, text: t('Users') },
+    {
+        href: settings().url,
+        icon: 'settings' as const,
+        text: t('Settings'),
+        // No room on a phone, it is in the account menu there.
+        wide: true,
+    },
 ]);
 
 const isCurrent = (href: string) =>
@@ -64,10 +72,11 @@ const isCurrent = (href: string) =>
                     v-for="link in links"
                     :key="link.href"
                     :href="link.href"
-                    class="flex h-11 items-center gap-3 rounded-md px-2 text-[0.9375rem] text-muted hover:bg-page hover:text-ink aria-[current=page]:bg-accent/15 aria-[current=page]:font-bold aria-[current=page]:text-ink sm:px-3 sm:text-base lg:h-10"
+                    :class="link.wide ? 'hidden sm:flex' : 'flex'"
+                    class="h-11 items-center gap-3 rounded-md px-2 text-[0.9375rem] text-muted hover:bg-page hover:text-ink aria-[current=page]:bg-accent/15 aria-[current=page]:font-bold aria-[current=page]:text-ink sm:px-3 sm:text-base lg:h-10"
                     :aria-current="isCurrent(link.href) ? 'page' : undefined"
                 >
-                    <AppIcon :name="link.icon" class="hidden sm:block" />
+                    <AppIcon :name="link.icon" class="hidden md:block" />
                     {{ link.text }}
                 </Link>
             </nav>
@@ -87,6 +96,9 @@ const isCurrent = (href: string) =>
                     </span>
                     <AppIcon name="expand" class="text-muted" />
                 </template>
+                <Link :href="settings().url" class="menu-item sm:hidden">
+                    {{ t('Settings') }}
+                </Link>
                 <LocaleSwitch link-class="menu-item" />
                 <div class="my-1 border-t border-line" />
                 <Link

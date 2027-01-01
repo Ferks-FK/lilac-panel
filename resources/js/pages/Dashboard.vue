@@ -5,6 +5,7 @@ import ActionBadge from '@/components/ActionBadge.vue';
 import AppLayout from '@/components/AppLayout.vue';
 import AppTime from '@/components/AppTime.vue';
 import EventDetails from '@/components/EventDetails.vue';
+import HiddenNote from '@/components/HiddenNote.vue';
 import { useCheats } from '@/lib/cheats';
 import { useText } from '@/lib/text';
 import { index as detections } from '@/routes/detections';
@@ -31,6 +32,7 @@ defineProps<{
         last_seen_at: string | null;
         today: number;
     }[];
+    hidden: string[];
 }>();
 
 const { t, number } = useText();
@@ -91,6 +93,8 @@ usePoll(30000);
                 </dd>
             </div>
         </dl>
+
+        <HiddenNote :cheats="hidden" class="mt-4" />
 
         <div
             class="mt-4 grid items-start gap-4 lg:mt-6 lg:gap-6 xl:grid-cols-[3fr_2fr]"

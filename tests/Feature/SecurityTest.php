@@ -81,7 +81,7 @@ class SecurityTest extends TestCase
         ]);
         $this->actingAs(User::factory()->create(['name' => $name]));
 
-        foreach (['/', '/detections', "/servers/{$server->id}", '/detections?search='.urlencode($name), '/servers', '/users'] as $page) {
+        foreach (['/', '/detections', "/servers/{$server->id}", '/detections?search='.urlencode($name), '/servers', '/users', '/settings'] as $page) {
             $this->get($page)->assertOk()->assertDontSee('<script>alert', false)->assertDontSee('<img src=x', false);
         }
     }

@@ -5,6 +5,7 @@ import ActionBadge from '@/components/ActionBadge.vue';
 import AppLayout from '@/components/AppLayout.vue';
 import AppTime from '@/components/AppTime.vue';
 import EventDetails from '@/components/EventDetails.vue';
+import HiddenNote from '@/components/HiddenNote.vue';
 import { useCheats } from '@/lib/cheats';
 import { useText } from '@/lib/text';
 import { index as detections } from '@/routes/detections';
@@ -14,6 +15,7 @@ import type { CheatEvent } from '@/types/events';
 const props = defineProps<{
     server: { id: number; name: string; last_seen_at: string | null } | null;
     filters: { search: string; server: string; cheat: string; action: string };
+    hidden: string[];
     options: {
         servers: { id: number; name: string }[];
         cheats: string[];
@@ -136,6 +138,11 @@ function clear() {
                 </button>
             </div>
 
+            <HiddenNote
+                :cheats="hidden"
+                class="border-b border-line px-4 py-2 lg:px-5"
+            />
+
             <p
                 v-if="!events.rows.length"
                 role="status"
@@ -194,7 +201,9 @@ function clear() {
                                 class="hidden font-mono text-sm text-muted md:block"
                                 >{{ event.steam_id }}</span
                             >
-                            <span class="block text-sm text-muted md:hidden">
+                            <span
+                                class="block text-sm wrap-anywhere text-muted md:hidden"
+                            >
                                 <span class="text-ink">{{
                                     cheatName(event.cheat)
                                 }}</span>
@@ -203,7 +212,9 @@ function clear() {
                                 >
                             </span>
                         </th>
-                        <td class="hidden px-4 py-3 md:table-cell">
+                        <td
+                            class="hidden px-4 py-3 wrap-anywhere md:table-cell"
+                        >
                             {{ cheatName(event.cheat) }}
                         </td>
                         <td class="px-4 py-3">

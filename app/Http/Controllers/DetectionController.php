@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\CheatEvent;
 use App\Models\Server;
+use App\Models\User;
+use Illuminate\Container\Attributes\CurrentUser;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\Paginator;
@@ -12,17 +14,17 @@ use Inertia\Response;
 
 class DetectionController extends Controller
 {
-    public function index(Request $request): Response
+    public function index(Request $request, #[CurrentUser] User $user): Response
     {
-        return $this->page($request);
+        return $this->page($request, $user);
     }
 
-    public function server(Request $request, Server $server): Response
+    public function server(Request $request, #[CurrentUser] User $user, Server $server): Response
     {
-        return $this->page($request, $server);
+        return $this->page($request, $user, $server);
     }
 
-    private function page(Request $request, ?Server $server = null): Response
+    private function page(Request $request, User $user, ?Server $server = null): Response
     {
         $filters = [
             'search' => $this->text($request, 'search'),
@@ -33,7 +35,8 @@ class DetectionController extends Controller
 
         $events = CheatEvent::with('server:id,name', 'player:id,steam_id')
             ->when($server->id ?? $filters['server'], fn (Builder $events, int|string $id) => $events->where('server_id', $id))
-            ->when($filters['cheat'], fn (Builder $events, string $cheat) => $events->where('cheat', $cheat))
+            // Who asks for one cheat wants to see it, also when it is off in the settings.
+            ->when($filters['cheat'], fn (Builder $events, string $cheat) => $events->where('cheat', $cheat), fn (Builder $events) => $events->visibleTo($user))
             ->when($filters['action'], fn (Builder $events, string $action) => $events->where('action', $action))
             ->when($filters['search'], $this->search(...))
             ->latest('occurred_at')->latest('id')
@@ -47,6 +50,7 @@ class DetectionController extends Controller
                 'last_seen_at' => $server->last_seen_at?->toIso8601String(),
             ] : null,
             'filters' => $filters,
+            'hidden' => $filters['cheat'] ? [] : $user->hidden_cheats ?? [],
             'options' => [
                 'servers' => $server ? [] : Server::orderBy('name')->get(['id', 'name']),
                 // What was sent so far, a newer plugin can have more.

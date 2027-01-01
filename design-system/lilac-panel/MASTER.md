@@ -57,6 +57,13 @@ a decision and the servers on the right. It only shows what the plugin sent.
 - The row has only what helps to choose. A click opens a window with everything that the plugin sent, also codes that the panel does not know yet.
 - On a phone: player with the cheat below, result with the time below.
 
+## Settings
+
+- One block for each subject: its name and what it changes on the left, the panel with the fields on the right, one button to save.
+- Say if it is only for this account or for everyone.
+- What is hidden is never deleted, and the page where it is missing says so (`HiddenNote.vue`).
+- On a phone the link is in the account menu, the menu on top has no room for more.
+
 ## Next pages
 
 - **Player:** the history is the page. Status and notes stay at its side.

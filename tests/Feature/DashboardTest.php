@@ -49,7 +49,7 @@ class DashboardTest extends TestCase
 
         $this->actingAs(User::factory()->create())->get('/')->assertInertia(fn (Assert $page) => $page
             ->component('Dashboard')
-            ->where('summary.detections', ['total' => 0, 'today' => 0])
+            ->where('summary', ['detections' => 0, 'bans' => 0, 'players' => 0])
             ->has('latest', 0)->has('review', 0)->has('servers', 0));
     }
 
@@ -60,16 +60,13 @@ class DashboardTest extends TestCase
         $this->event($ana, 'detected', 'aimbot', 2);
         $this->event($ana, 'banned', 'aimbot', 1);
         $this->event(null, 'kicked', 'convar', 3);
+        $this->event($this->player('Bob'), 'banned', 'aimbot', 31);
 
         $this->actingAs(User::factory()->create())->get('/')->assertInertia(fn (Assert $page) => $page
-            ->where('summary', [
-                'detections' => ['total' => 2, 'today' => 1],
-                'bans' => ['total' => 1, 'today' => 1],
-                'players' => ['total' => 1, 'today' => 1],
-            ])
+            ->where('summary', ['detections' => 1, 'bans' => 1, 'players' => 1])
             ->where('servers.0.today', 3)
             ->missing('servers.0.token_hash')
-            ->has('latest', 4)
+            ->has('latest', 5)
             ->where('latest.0.action', 'banned')
             ->where('latest.0.server.name', 'Versus 1')
             ->where('latest.2.player', null)

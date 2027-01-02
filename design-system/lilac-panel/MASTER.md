@@ -48,7 +48,8 @@ It is not a website with a brand to show.
 
 ## Dashboard
 
-The summary numbers are one panel split by lines, without icons. Under it, what happened on the left, what needs
+The summary numbers are one panel split by lines, without icons. Each one is of the last 24 hours,
+and the line below only says so, it never repeats a number. Under it, what happened on the left, what needs
 a decision and the servers on the right. It only shows what the plugin sent.
 
 ## Detections

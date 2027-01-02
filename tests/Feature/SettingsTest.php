@@ -47,9 +47,7 @@ class SettingsTest extends TestCase
         $this->put('/settings', ['hidden_cheats' => ['convar']])->assertRedirect('/settings');
 
         $this->get('/')->assertInertia(fn (Assert $page) => $page
-            ->where('summary.detections', ['total' => 1, 'today' => 1])
-            ->where('summary.bans', ['total' => 0, 'today' => 0])
-            ->where('summary.players', ['total' => 1, 'today' => 1])
+            ->where('summary', ['detections' => 1, 'bans' => 0, 'players' => 1])
             ->where('latest', fn ($rows) => $rows->pluck('player')->all() === ['Ana'])
             ->where('review', fn ($rows) => $rows->pluck('player')->all() === ['Ana'])
             ->where('servers.0.today', 1)

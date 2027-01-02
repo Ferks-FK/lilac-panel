@@ -13,10 +13,8 @@ import { show as playerPage } from '@/routes/players';
 import { index as serversPage, show } from '@/routes/servers';
 import type { CheatEvent } from '@/types/events';
 
-type Count = { total: number; today: number };
-
 defineProps<{
-    summary: { detections: Count; bans: Count; players: Count };
+    summary: { detections: number; bans: number; players: number };
     latest: CheatEvent[];
     review: {
         id: number;
@@ -53,34 +51,24 @@ usePoll(30000);
                 v-for="item in [
                     {
                         label: t('Detections'),
-                        total: summary.detections.total,
-                        note: t('In the last 24 hours: :count', {
-                            count: number(summary.detections.today),
-                        }),
+                        count: summary.detections,
+                        note: t('In the last 24 hours'),
                     },
                     {
                         label: t('Bans'),
-                        total: summary.bans.total,
-                        note: t('In the last 24 hours: :count', {
-                            count: number(summary.bans.today),
-                        }),
+                        count: summary.bans,
+                        note: t('In the last 24 hours'),
                     },
                     {
                         label: t('Players'),
-                        total: summary.players.total,
-                        note: t('New in the last 24 hours: :count', {
-                            count: number(summary.players.today),
-                        }),
+                        count: summary.players,
+                        note: t('In the last 24 hours'),
                     },
                     {
                         label: t('Servers'),
-                        total: servers.length,
-                        note: t('With a token: :count', {
-                            count: number(
-                                servers.filter((server) => server.has_token)
-                                    .length,
-                            ),
-                        }),
+                        count: servers.filter((server) => server.has_token)
+                            .length,
+                        note: t('With a token'),
                     },
                 ]"
                 :key="item.label"
@@ -88,7 +76,7 @@ usePoll(30000);
             >
                 <dt class="text-muted">{{ item.label }}</dt>
                 <dd class="mt-1 text-2xl font-bold tabular-nums">
-                    {{ number(item.total) }}
+                    {{ number(item.count) }}
                 </dd>
                 <dd class="mt-1 text-sm text-muted">
                     {{ item.note }}

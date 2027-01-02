@@ -4,11 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Models\CheatEvent;
 use App\Models\PanelSettings;
-use App\Models\Player;
 use App\Models\Server;
 use App\Models\User;
 use Illuminate\Container\Attributes\CurrentUser;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -39,24 +37,18 @@ class DashboardController extends Controller
     }
 
     /**
-     * @return array<string, array{total: int, today: int}>
+     * The last 24 hours. The totals are in the list of detections.
+     *
+     * @return array<string, int>
      */
     private function summary(User $user): array
     {
-        $day = now()->subDay();
-        $actions = CheatEvent::visibleTo($user)->toBase()->groupBy('action')
-            ->selectRaw('action, count(*) as total, sum(occurred_at >= ?) as today', [$day])
-            ->get()->keyBy('action');
-        $players = Player::whereHas('events', fn (Builder $events) => $events->visibleTo($user));
-        $count = fn (string $action) => [
-            'total' => (int) ($actions[$action]->total ?? 0),
-            'today' => (int) ($actions[$action]->today ?? 0),
-        ];
+        $events = CheatEvent::visibleTo($user)->where('occurred_at', '>=', now()->subDay());
 
         return [
-            'detections' => $count('detected'),
-            'bans' => $count('banned'),
-            'players' => ['total' => $players->count(), 'today' => $players->where('players.created_at', '>=', $day)->count()],
+            'detections' => $events->clone()->where('action', 'detected')->count(),
+            'bans' => $events->clone()->where('action', 'banned')->count(),
+            'players' => $events->distinct()->count('player_id'),
         ];
     }
 

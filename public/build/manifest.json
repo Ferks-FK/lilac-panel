@@ -1,96 +1,104 @@
 {
-  "_AccountForm-BJfgagDq.js": {
-    "file": "assets/AccountForm-BJfgagDq.js",
+  "_AccountForm-C0sd0c2V.js": {
+    "file": "assets/AccountForm-C0sd0c2V.js",
     "name": "AccountForm",
     "imports": [
       "resources/js/app.ts",
-      "_AppField-BIU14ZaP.js",
-      "_LocaleSwitch-BY9sUOgU.js"
+      "_AppField-Cs7bscAV.js",
+      "_LocaleSwitch-_AkLT_ij.js"
     ]
   },
-  "_AppField-BIU14ZaP.js": {
-    "file": "assets/AppField-BIU14ZaP.js",
+  "_AppField-Cs7bscAV.js": {
+    "file": "assets/AppField-Cs7bscAV.js",
     "name": "AppField",
     "imports": [
       "resources/js/app.ts",
-      "_LocaleSwitch-BY9sUOgU.js"
+      "_LocaleSwitch-_AkLT_ij.js"
     ]
   },
-  "_AppModal-CMQLOu5x.js": {
-    "file": "assets/AppModal-CMQLOu5x.js",
-    "name": "AppModal",
+  "_AppLayout-MhY8iJdC.js": {
+    "file": "assets/AppLayout-MhY8iJdC.js",
+    "name": "AppLayout",
     "imports": [
       "resources/js/app.ts",
-      "_LocaleSwitch-BY9sUOgU.js"
+      "_LocaleSwitch-_AkLT_ij.js"
     ]
   },
-  "_AppSelect-DhjNC1Sa.js": {
-    "file": "assets/AppSelect-DhjNC1Sa.js",
+  "_AppModal-Dr5WZnk2.js": {
+    "file": "assets/AppModal-Dr5WZnk2.js",
+    "name": "AppModal",
+    "imports": [
+      "resources/js/app.ts"
+    ]
+  },
+  "_AppSelect-Bwd64qt6.js": {
+    "file": "assets/AppSelect-Bwd64qt6.js",
     "name": "AppSelect",
     "imports": [
       "resources/js/app.ts"
     ]
   },
-  "_AppTime-RUSzDGLE.js": {
-    "file": "assets/AppTime-RUSzDGLE.js",
+  "_AppTime-HMlAVDpY.js": {
+    "file": "assets/AppTime-HMlAVDpY.js",
     "name": "AppTime",
     "imports": [
       "resources/js/app.ts",
-      "_LocaleSwitch-BY9sUOgU.js"
+      "_LocaleSwitch-_AkLT_ij.js"
     ]
   },
-  "_ConfirmDialog-BoSuiqYp.js": {
-    "file": "assets/ConfirmDialog-BoSuiqYp.js",
+  "_ConfirmDialog-z9lL_OiA.js": {
+    "file": "assets/ConfirmDialog-z9lL_OiA.js",
     "name": "ConfirmDialog",
     "imports": [
       "resources/js/app.ts",
-      "_AppModal-CMQLOu5x.js",
-      "_LocaleSwitch-BY9sUOgU.js"
+      "_AppModal-Dr5WZnk2.js",
+      "_LocaleSwitch-_AkLT_ij.js"
     ]
   },
-  "_GuestLayout-GX7sDVKs.js": {
-    "file": "assets/GuestLayout-GX7sDVKs.js",
+  "_GuestLayout-CeddXGgm.js": {
+    "file": "assets/GuestLayout-CeddXGgm.js",
     "name": "GuestLayout",
     "imports": [
       "resources/js/app.ts",
-      "_LocaleSwitch-BY9sUOgU.js"
+      "_LocaleSwitch-_AkLT_ij.js"
     ]
   },
-  "_HiddenNote-BSEaYk1w.js": {
-    "file": "assets/HiddenNote-BSEaYk1w.js",
+  "_HiddenNote-P8ww27PT.js": {
+    "file": "assets/HiddenNote-P8ww27PT.js",
     "name": "HiddenNote",
     "imports": [
       "resources/js/app.ts",
-      "_LocaleSwitch-BY9sUOgU.js",
-      "_AppModal-CMQLOu5x.js",
-      "_cheats-D-aK9By6.js"
+      "_LocaleSwitch-_AkLT_ij.js",
+      "_AppLayout-MhY8iJdC.js",
+      "_AppModal-Dr5WZnk2.js",
+      "_cheats-DKZOX1j1.js"
     ]
   },
-  "_LocaleSwitch-BY9sUOgU.js": {
-    "file": "assets/LocaleSwitch-BY9sUOgU.js",
+  "_LocaleSwitch-_AkLT_ij.js": {
+    "file": "assets/LocaleSwitch-_AkLT_ij.js",
     "name": "LocaleSwitch",
     "imports": [
       "resources/js/app.ts"
     ]
   },
-  "_SettingsBlock-G30WKwqY.js": {
-    "file": "assets/SettingsBlock-G30WKwqY.js",
+  "_SettingsBlock-DPNeP8uN.js": {
+    "file": "assets/SettingsBlock-DPNeP8uN.js",
     "name": "SettingsBlock",
     "imports": [
       "resources/js/app.ts",
-      "_LocaleSwitch-BY9sUOgU.js"
+      "_LocaleSwitch-_AkLT_ij.js"
     ]
   },
-  "_cheats-D-aK9By6.js": {
-    "file": "assets/cheats-D-aK9By6.js",
+  "_cheats-DKZOX1j1.js": {
+    "file": "assets/cheats-DKZOX1j1.js",
     "name": "cheats",
     "imports": [
-      "_LocaleSwitch-BY9sUOgU.js"
+      "_LocaleSwitch-_AkLT_ij.js"
     ]
   },
-  "_fonts-BVOHhhuP.css": {
-    "file": "assets/fonts-BVOHhhuP.css",
-    "src": "_fonts-BVOHhhuP.css"
+  "_fonts-BMonQbLt.css": {
+    "file": "assets/fonts-BMonQbLt.css",
+    "src": "_fonts-BMonQbLt.css"
   },
   "_sofia-sans-400-normal-BK0KM0ji.woff": {
     "file": "assets/sofia-sans-400-normal-BK0KM0ji.woff",
@@ -104,13 +112,9 @@
     "file": "assets/sofia-sans-400-normal-CwUGEJF7.woff2",
     "src": "_sofia-sans-400-normal-CwUGEJF7.woff2"
   },
-  "_sofia-sans-400-normal-DnbDMn0Q.woff2": {
-    "file": "assets/sofia-sans-400-normal-DnbDMn0Q.woff2",
-    "src": "_sofia-sans-400-normal-DnbDMn0Q.woff2"
-  },
-  "_sofia-sans-700-normal-B_nt4r68.woff2": {
-    "file": "assets/sofia-sans-700-normal-B_nt4r68.woff2",
-    "src": "_sofia-sans-700-normal-B_nt4r68.woff2"
+  "_sofia-sans-400-normal-DInp3oxI.woff2": {
+    "file": "assets/sofia-sans-400-normal-DInp3oxI.woff2",
+    "src": "_sofia-sans-400-normal-DInp3oxI.woff2"
   },
   "_sofia-sans-700-normal-CLbI16IB.woff": {
     "file": "assets/sofia-sans-700-normal-CLbI16IB.woff",
@@ -124,8 +128,12 @@
     "file": "assets/sofia-sans-700-normal-ClD8T4bq.woff2",
     "src": "_sofia-sans-700-normal-ClD8T4bq.woff2"
   },
+  "_sofia-sans-700-normal-DaQ_iM5_.woff2": {
+    "file": "assets/sofia-sans-700-normal-DaQ_iM5_.woff2",
+    "src": "_sofia-sans-700-normal-DaQ_iM5_.woff2"
+  },
   "resources/css/app.css": {
-    "file": "assets/app-CxUs7Z7M.css",
+    "file": "assets/app-BpUX34-2.css",
     "name": "app",
     "names": [
       "app.css"
@@ -134,13 +142,14 @@
     "isEntry": true
   },
   "resources/js/app.ts": {
-    "file": "assets/app-p51HOLTG.js",
+    "file": "assets/app-CU_axkmF.js",
     "name": "app",
     "src": "resources/js/app.ts",
     "isEntry": true,
     "dynamicImports": [
       "resources/js/pages/Account.vue",
       "resources/js/pages/Dashboard.vue",
+      "resources/js/pages/DetectionTypes.vue",
       "resources/js/pages/Detections.vue",
       "resources/js/pages/Install.vue",
       "resources/js/pages/Login.vue",
@@ -151,125 +160,142 @@
     ]
   },
   "resources/js/pages/Account.vue": {
-    "file": "assets/Account-CecEv6ep.js",
+    "file": "assets/Account-mMTuwQCm.js",
     "name": "Account",
     "src": "resources/js/pages/Account.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.ts",
-      "_AppField-BIU14ZaP.js",
-      "_AppModal-CMQLOu5x.js",
-      "_SettingsBlock-G30WKwqY.js",
-      "_LocaleSwitch-BY9sUOgU.js"
+      "_AppField-Cs7bscAV.js",
+      "_AppLayout-MhY8iJdC.js",
+      "_AppModal-Dr5WZnk2.js",
+      "_SettingsBlock-DPNeP8uN.js",
+      "_LocaleSwitch-_AkLT_ij.js"
     ]
   },
   "resources/js/pages/Dashboard.vue": {
-    "file": "assets/Dashboard-CHgvrOyX.js",
+    "file": "assets/Dashboard-CKI7n-EE.js",
     "name": "Dashboard",
     "src": "resources/js/pages/Dashboard.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.ts",
-      "_HiddenNote-BSEaYk1w.js",
-      "_AppModal-CMQLOu5x.js",
-      "_AppTime-RUSzDGLE.js",
-      "_cheats-D-aK9By6.js",
-      "_LocaleSwitch-BY9sUOgU.js"
+      "_HiddenNote-P8ww27PT.js",
+      "_AppLayout-MhY8iJdC.js",
+      "_AppTime-HMlAVDpY.js",
+      "_cheats-DKZOX1j1.js",
+      "_LocaleSwitch-_AkLT_ij.js"
+    ]
+  },
+  "resources/js/pages/DetectionTypes.vue": {
+    "file": "assets/DetectionTypes-DAbwyoCZ.js",
+    "name": "DetectionTypes",
+    "src": "resources/js/pages/DetectionTypes.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.ts",
+      "_AppLayout-MhY8iJdC.js",
+      "_cheats-DKZOX1j1.js",
+      "_LocaleSwitch-_AkLT_ij.js"
     ]
   },
   "resources/js/pages/Detections.vue": {
-    "file": "assets/Detections-BktGPkv3.js",
+    "file": "assets/Detections-ABwG60b4.js",
     "name": "Detections",
     "src": "resources/js/pages/Detections.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.ts",
-      "_HiddenNote-BSEaYk1w.js",
-      "_AppModal-CMQLOu5x.js",
-      "_AppTime-RUSzDGLE.js",
-      "_LocaleSwitch-BY9sUOgU.js",
-      "_cheats-D-aK9By6.js"
+      "_HiddenNote-P8ww27PT.js",
+      "_AppLayout-MhY8iJdC.js",
+      "_AppTime-HMlAVDpY.js",
+      "_AppModal-Dr5WZnk2.js",
+      "_AppSelect-Bwd64qt6.js",
+      "_LocaleSwitch-_AkLT_ij.js",
+      "_cheats-DKZOX1j1.js"
     ]
   },
   "resources/js/pages/Install.vue": {
-    "file": "assets/Install-C3cks6aV.js",
+    "file": "assets/Install-uxoZkh_L.js",
     "name": "Install",
     "src": "resources/js/pages/Install.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.ts",
-      "_AccountForm-BJfgagDq.js",
-      "_AppField-BIU14ZaP.js",
-      "_AppSelect-DhjNC1Sa.js",
-      "_GuestLayout-GX7sDVKs.js",
-      "_LocaleSwitch-BY9sUOgU.js"
+      "_AccountForm-C0sd0c2V.js",
+      "_AppField-Cs7bscAV.js",
+      "_AppSelect-Bwd64qt6.js",
+      "_GuestLayout-CeddXGgm.js",
+      "_LocaleSwitch-_AkLT_ij.js"
     ]
   },
   "resources/js/pages/Login.vue": {
-    "file": "assets/Login-CHg_jtDA.js",
+    "file": "assets/Login-CnPVYdow.js",
     "name": "Login",
     "src": "resources/js/pages/Login.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.ts",
-      "_AppField-BIU14ZaP.js",
-      "_GuestLayout-GX7sDVKs.js",
-      "_LocaleSwitch-BY9sUOgU.js"
+      "_AppField-Cs7bscAV.js",
+      "_GuestLayout-CeddXGgm.js",
+      "_LocaleSwitch-_AkLT_ij.js"
     ]
   },
   "resources/js/pages/LoginCode.vue": {
-    "file": "assets/LoginCode-HKOkmKe8.js",
+    "file": "assets/LoginCode-cCiU2VmN.js",
     "name": "LoginCode",
     "src": "resources/js/pages/LoginCode.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.ts",
-      "_AppField-BIU14ZaP.js",
-      "_GuestLayout-GX7sDVKs.js",
-      "_LocaleSwitch-BY9sUOgU.js"
+      "_AppField-Cs7bscAV.js",
+      "_GuestLayout-CeddXGgm.js",
+      "_LocaleSwitch-_AkLT_ij.js"
     ]
   },
   "resources/js/pages/Servers.vue": {
-    "file": "assets/Servers-CIBAKtc8.js",
+    "file": "assets/Servers-D8HZ729H.js",
     "name": "Servers",
     "src": "resources/js/pages/Servers.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.ts",
-      "_AppField-BIU14ZaP.js",
-      "_AppModal-CMQLOu5x.js",
-      "_AppTime-RUSzDGLE.js",
-      "_ConfirmDialog-BoSuiqYp.js",
-      "_LocaleSwitch-BY9sUOgU.js"
+      "_AppField-Cs7bscAV.js",
+      "_AppLayout-MhY8iJdC.js",
+      "_AppModal-Dr5WZnk2.js",
+      "_AppTime-HMlAVDpY.js",
+      "_ConfirmDialog-z9lL_OiA.js",
+      "_LocaleSwitch-_AkLT_ij.js"
     ]
   },
   "resources/js/pages/Settings.vue": {
-    "file": "assets/Settings-B-iBW07Q.js",
+    "file": "assets/Settings-BYX8r-M_.js",
     "name": "Settings",
     "src": "resources/js/pages/Settings.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.ts",
-      "_AppModal-CMQLOu5x.js",
-      "_AppSelect-DhjNC1Sa.js",
-      "_SettingsBlock-G30WKwqY.js",
-      "_cheats-D-aK9By6.js",
-      "_LocaleSwitch-BY9sUOgU.js",
-      "_AppField-BIU14ZaP.js",
-      "_ConfirmDialog-BoSuiqYp.js"
+      "_AppLayout-MhY8iJdC.js",
+      "_AppSelect-Bwd64qt6.js",
+      "_SettingsBlock-DPNeP8uN.js",
+      "_cheats-DKZOX1j1.js",
+      "_LocaleSwitch-_AkLT_ij.js",
+      "_AppField-Cs7bscAV.js",
+      "_ConfirmDialog-z9lL_OiA.js"
     ]
   },
   "resources/js/pages/Users.vue": {
-    "file": "assets/Users-xf-ub0hR.js",
+    "file": "assets/Users-CEBF-ssI.js",
     "name": "Users",
     "src": "resources/js/pages/Users.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.ts",
-      "_AccountForm-BJfgagDq.js",
-      "_AppModal-CMQLOu5x.js",
-      "_ConfirmDialog-BoSuiqYp.js",
-      "_LocaleSwitch-BY9sUOgU.js"
+      "_AccountForm-C0sd0c2V.js",
+      "_AppLayout-MhY8iJdC.js",
+      "_AppModal-Dr5WZnk2.js",
+      "_ConfirmDialog-z9lL_OiA.js",
+      "_LocaleSwitch-_AkLT_ij.js"
     ]
   }
 }

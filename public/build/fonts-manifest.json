@@ -1,9 +1,9 @@
 {
   "version": 1,
   "style": {
-    "file": "assets/fonts-BMonQbLt.css",
+    "file": "assets/fonts-BjYhTFdN.css",
     "familyStyles": {
-      "sofia-sans": "@font-face {\n  font-family: \"Sofia Sans\";\n  font-style: normal;\n  font-weight: 400;\n  font-display: swap;\n  src: url(\"/build/assets/sofia-sans-400-normal-CwUGEJF7.woff2\") format(\"woff2\"),\n    url(\"/build/assets/sofia-sans-400-normal-BRg5az2I.woff\") format(\"woff\");\n  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;\n}\n\n@font-face {\n  font-family: \"Sofia Sans\";\n  font-style: normal;\n  font-weight: 400;\n  font-display: swap;\n  src: url(\"/build/assets/sofia-sans-400-normal-DInp3oxI.woff2\") format(\"woff2\"),\n    url(\"/build/assets/sofia-sans-400-normal-BK0KM0ji.woff\") format(\"woff\");\n  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;\n}\n\n@font-face {\n  font-family: \"Sofia Sans\";\n  font-style: normal;\n  font-weight: 700;\n  font-display: swap;\n  src: url(\"/build/assets/sofia-sans-700-normal-ClD8T4bq.woff2\") format(\"woff2\"),\n    url(\"/build/assets/sofia-sans-700-normal-CLbI16IB.woff\") format(\"woff\");\n  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;\n}\n\n@font-face {\n  font-family: \"Sofia Sans\";\n  font-style: normal;\n  font-weight: 700;\n  font-display: swap;\n  src: url(\"/build/assets/sofia-sans-700-normal-DaQ_iM5_.woff2\") format(\"woff2\"),\n    url(\"/build/assets/sofia-sans-700-normal-Cdtqx15C.woff\") format(\"woff\");\n  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;\n}\n\n.font-sofia-sans {\n  font-family: var(--font-sofia-sans);\n}"
+      "sofia-sans": "@font-face {\n  font-family: \"Sofia Sans\";\n  font-style: normal;\n  font-weight: 400;\n  font-display: swap;\n  src: url(\"/build/assets/sofia-sans-400-normal-CwUGEJF7.woff2\") format(\"woff2\"),\n    url(\"/build/assets/sofia-sans-400-normal-BRg5az2I.woff\") format(\"woff\");\n  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;\n}\n\n@font-face {\n  font-family: \"Sofia Sans\";\n  font-style: normal;\n  font-weight: 400;\n  font-display: swap;\n  src: url(\"/build/assets/sofia-sans-400-normal-DnbDMn0Q.woff2\") format(\"woff2\"),\n    url(\"/build/assets/sofia-sans-400-normal-BK0KM0ji.woff\") format(\"woff\");\n  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;\n}\n\n@font-face {\n  font-family: \"Sofia Sans\";\n  font-style: normal;\n  font-weight: 700;\n  font-display: swap;\n  src: url(\"/build/assets/sofia-sans-700-normal-CoFZwXxm.woff2\") format(\"woff2\"),\n    url(\"/build/assets/sofia-sans-700-normal-CLbI16IB.woff\") format(\"woff\");\n  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;\n}\n\n@font-face {\n  font-family: \"Sofia Sans\";\n  font-style: normal;\n  font-weight: 700;\n  font-display: swap;\n  src: url(\"/build/assets/sofia-sans-700-normal-B_nt4r68.woff2\") format(\"woff2\"),\n    url(\"/build/assets/sofia-sans-700-normal-Cdtqx15C.woff\") format(\"woff\");\n  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;\n}\n\n.font-sofia-sans {\n  font-family: var(--font-sofia-sans);\n}"
     },
     "variables": {
       "sofia-sans": "--font-sofia-sans: \"Sofia Sans\";"
@@ -25,7 +25,7 @@
       "family": "Sofia Sans",
       "weight": 400,
       "style": "normal",
-      "file": "assets/sofia-sans-400-normal-DInp3oxI.woff2",
+      "file": "assets/sofia-sans-400-normal-DnbDMn0Q.woff2",
       "as": "font",
       "type": "font/woff2",
       "crossorigin": "anonymous"
@@ -35,7 +35,7 @@
       "family": "Sofia Sans",
       "weight": 700,
       "style": "normal",
-      "file": "assets/sofia-sans-700-normal-ClD8T4bq.woff2",
+      "file": "assets/sofia-sans-700-normal-CoFZwXxm.woff2",
       "as": "font",
       "type": "font/woff2",
       "crossorigin": "anonymous"
@@ -45,7 +45,7 @@
       "family": "Sofia Sans",
       "weight": 700,
       "style": "normal",
-      "file": "assets/sofia-sans-700-normal-DaQ_iM5_.woff2",
+      "file": "assets/sofia-sans-700-normal-B_nt4r68.woff2",
       "as": "font",
       "type": "font/woff2",
       "crossorigin": "anonymous"
@@ -69,7 +69,7 @@
               "unicodeRange": "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD"
             },
             {
-              "file": "assets/sofia-sans-400-normal-DInp3oxI.woff2",
+              "file": "assets/sofia-sans-400-normal-DnbDMn0Q.woff2",
               "format": "woff2",
               "unicodeRange": "U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF"
             },
@@ -83,7 +83,7 @@
         "700:normal": {
           "files": [
             {
-              "file": "assets/sofia-sans-700-normal-ClD8T4bq.woff2",
+              "file": "assets/sofia-sans-700-normal-CoFZwXxm.woff2",
               "format": "woff2",
               "unicodeRange": "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD"
             },
@@ -93,7 +93,7 @@
               "unicodeRange": "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD"
             },
             {
-              "file": "assets/sofia-sans-700-normal-DaQ_iM5_.woff2",
+              "file": "assets/sofia-sans-700-normal-B_nt4r68.woff2",
               "format": "woff2",
               "unicodeRange": "U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF"
             },

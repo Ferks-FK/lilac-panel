@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\Verdict;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -12,16 +13,44 @@ use Illuminate\Support\Carbon;
  * @property int $id
  * @property string $steam_id
  * @property string|null $name
+ * @property Verdict|null $verdict What an administrator concluded. It changes nothing in the game.
+ * @property string|null $verdict_note
+ * @property string|null $verdict_by
+ * @property Carbon|null $verdict_at
+ * @property int|null $verdict_event_id The newest event that was seen, what comes after it is to review
  */
-#[Fillable(['steam_id', 'name'])]
+#[Fillable(['steam_id', 'name', 'verdict', 'verdict_note', 'verdict_by', 'verdict_at', 'verdict_event_id'])]
 class Player extends Model
 {
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return ['verdict' => Verdict::class, 'verdict_at' => 'datetime'];
+    }
+
     /**
      * @return HasMany<CheatEvent, $this>
      */
     public function events(): HasMany
     {
         return $this->hasMany(CheatEvent::class);
+    }
+
+    /**
+     * shortcut: only the last conclusion, keep the old ones when somebody needs to see who changed it.
+     *
+     * @return array<string, string|null>|null
+     */
+    public function conclusion(): ?array
+    {
+        return $this->verdict ? [
+            'verdict' => $this->verdict->value,
+            'note' => $this->verdict_note,
+            'by' => $this->verdict_by,
+            'at' => $this->verdict_at?->toIso8601String(),
+        ] : null;
     }
 
     /**

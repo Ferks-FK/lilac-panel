@@ -104,9 +104,11 @@ class PanelSettingsTest extends TestCase
         $this->assertSame(['Bia', 'Caio', 'Davi'], Player::orderBy('id')->pluck('name')->all());
 
         // Later it happens by itself, when somebody opens the panel or a server sends something.
+        Player::firstWhere('name', 'Caio')->update(['verdict' => 'confirmed']);
         $this->travel(60)->days();
         $this->get('/');
         $this->assertSame(['Bia', 'Davi'], CheatEvent::orderBy('id')->pluck('player_name')->all());
+        $this->assertSame(['Bia', 'Caio', 'Davi'], Player::orderBy('id')->pluck('name')->all());
         $this->travel(60)->days();
         $this->send('aimbot', 'detected');
         $this->assertSame(['Bia', '@everyone [x](http://evil)'], CheatEvent::orderBy('id')->pluck('player_name')->all());

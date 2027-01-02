@@ -36,7 +36,9 @@ Route::middleware('guest')->group(function () {
 Route::middleware(['auth', 'auth.session'])->group(function () {
     Route::get('/', DashboardController::class)->name('dashboard');
     Route::get('detections', [DetectionController::class, 'index'])->name('detections.index');
+    Route::inertia('detections/types', 'DetectionTypes')->name('detections.types');
     Route::get('detections/player/{player:steam_id}', [DetectionController::class, 'player'])->name('players.show');
+    Route::put('detections/player/{player:steam_id}', [DetectionController::class, 'conclude'])->name('players.conclude');
     Route::post('logout', [LoginController::class, 'logout'])->name('logout');
     Route::get('servers', [ServerController::class, 'index'])->name('servers.index');
     Route::get('servers/{server}', [DetectionController::class, 'server'])->name('servers.show');

@@ -87,7 +87,7 @@ function saveDays() {
         :title="t('How long to keep')"
         :help="
             t(
-                'The address of a player is personal data. Bans always stay, they tell why the player is out.',
+                'The address of a player is personal data. Bans and conclusions always stay.',
             )
         "
         :form="keep"

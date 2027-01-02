@@ -19,6 +19,14 @@ export type CheatEvent = {
     occurred_at: string;
 };
 
+/** What an administrator decided about a player. */
+export type Conclusion = {
+    verdict: string;
+    note: string | null;
+    by: string | null;
+    at: string | null;
+};
+
 /** An IP of a player and the other accounts that Lilac reported with it. */
 export type PlayerIp = {
     ip: string;

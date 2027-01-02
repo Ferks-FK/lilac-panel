@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\CheatEvent;
 use App\Models\Server;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -12,13 +13,18 @@ class ServerController extends Controller
 {
     public function index(): Response
     {
+        // The ping does not send the version.
+        $lilac = CheatEvent::select('lilac')->whereColumn('server_id', 'servers.id')
+            ->whereNotNull('lilac')->latest('occurred_at')->latest('id')->limit(1);
+
         return Inertia::render('Servers', [
-            'servers' => Server::withCount('events')->orderBy('name')->get()->map(fn (Server $server) => [
+            'servers' => Server::withCount('events')->addSelect(['lilac' => $lilac])->orderBy('name')->get()->map(fn (Server $server) => [
                 'id' => $server->id,
                 'name' => $server->name,
                 'has_token' => $server->token_hash !== null,
                 'last_seen_at' => $server->last_seen_at?->toIso8601String(),
                 'events_count' => $server->events_count,
+                'lilac' => $server->getAttribute('lilac'),
             ]),
         ]);
     }

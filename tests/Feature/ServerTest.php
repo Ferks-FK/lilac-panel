@@ -58,6 +58,19 @@ class ServerTest extends TestCase
         $this->withToken($second)->getJson('/api/v1/ping')->assertUnauthorized();
     }
 
+    public function test_the_version_is_the_one_of_the_newest_event(): void
+    {
+        [$a, $b] = [Server::factory()->create(['name' => 'A']), Server::factory()->create(['name' => 'B'])];
+        foreach ([[2, '1.10.0'], [3, '1.9.0'], [1, null]] as $i => [$days, $lilac]) {
+            CheatEvent::create([
+                'server_id' => $a->id, 'event_id' => "e{$i}", 'occurred_at' => now()->subDays($days), 'action' => 'detected', 'cheat' => 'macro', 'lilac' => $lilac,
+            ]);
+        }
+
+        $this->actingAs(User::factory()->create())->get('/servers')->assertInertia(fn (Assert $page) => $page
+            ->where('servers.0.lilac', '1.10.0')->where('servers.0.events_count', 3)->where('servers.1.lilac', null));
+    }
+
     public function test_a_server_with_events_can_not_be_deleted(): void
     {
         $this->actingAs(User::factory()->create());

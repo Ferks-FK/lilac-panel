@@ -3,6 +3,7 @@ import { Link, usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
 import ActionBadge from '@/components/ActionBadge.vue';
 import AppModal from '@/components/AppModal.vue';
+import HelpLink from '@/components/HelpLink.vue';
 import { useCheats } from '@/lib/cheats';
 import { useText } from '@/lib/text';
 import { show as playerPage } from '@/routes/players';
@@ -14,7 +15,7 @@ const emit = defineEmits<{ close: [] }>();
 
 const page = usePage();
 const { t, number, dateTime, duration } = useText();
-const { cheatName, measured } = useCheats();
+const { cheatCodes, cheatName, signCodes, signName, measured } = useCheats();
 
 /** The demo of the match, when the owner told where they are. */
 const demo = computed(() =>
@@ -35,6 +36,7 @@ const sections = computed(() => {
 
     const line = (label: string, text: string | number | null) => ({
         label,
+        signs: undefined as string[] | undefined,
         text: text === null ? '' : String(text),
     });
 
@@ -90,6 +92,11 @@ const sections = computed(() => {
         <template v-if="event">
             <p class="mt-2 flex flex-wrap items-center gap-2">
                 {{ cheatName(event.cheat) }}
+                <HelpLink
+                    v-if="cheatCodes.includes(event.cheat)"
+                    :code="event.cheat"
+                    :name="cheatName(event.cheat)"
+                />
                 <ActionBadge :action="event.action" />
             </p>
             <p v-if="event.steam_id" class="mt-2">
@@ -108,7 +115,24 @@ const sections = computed(() => {
                 <dl class="mt-3 grid grid-cols-[2fr_3fr] gap-x-4 gap-y-1">
                     <template v-for="item in section.lines" :key="item.label">
                         <dt class="text-muted">{{ item.label }}</dt>
-                        <dd class="wrap-anywhere tabular-nums">
+                        <dd
+                            v-if="item.signs"
+                            class="flex flex-wrap gap-x-4 gap-y-1"
+                        >
+                            <span
+                                v-for="code in item.signs"
+                                :key="code"
+                                class="flex items-center gap-2 wrap-anywhere"
+                            >
+                                {{ signName(code) }}
+                                <HelpLink
+                                    v-if="signCodes.includes(code)"
+                                    :code="code"
+                                    :name="signName(code)"
+                                />
+                            </span>
+                        </dd>
+                        <dd v-else class="wrap-anywhere tabular-nums">
                             {{ item.text }}
                         </dd>
                     </template>

@@ -113,6 +113,32 @@ class DetectionTest extends TestCase
         }
     }
 
+    public function test_any_account_writes_the_conclusion_about_a_player(): void
+    {
+        $this->freezeSecond();
+        $player = Player::create(['steam_id' => '76561198000000001', 'name' => 'Ana']);
+        $address = "/detections/player/{$player->steam_id}";
+        $conclusion = fn (?array $is) => $this->get($address)->assertInertia(fn (Assert $page) => $page->where('player.conclusion', $is));
+        $conclusion(null);
+
+        $this->actingAs(User::factory()->create(['role' => Role::Admin, 'name' => 'Bia']))->flushSession();
+        foreach ([['verdict' => 'guilty'], ['verdict' => ['confirmed']], ['note' => 'Without a verdict'], ['verdict' => 'confirmed', 'note' => str_repeat('a', 501)], ['verdict' => 'confirmed', 'note' => "\xFF"], ['last_event_id' => null], ['last_event_id' => -1]] as $bad) {
+            $this->put($address, ['last_event_id' => 0, ...$bad])->assertSessionHasErrors();
+        }
+        $conclusion(null);
+
+        // Who and when are never taken from the form.
+        $this->from("{$address}?cheat=bhop")
+            ->put($address, ['last_event_id' => 0, 'verdict' => 'confirmed', 'note' => 'Saw the demo', 'by' => 'x', 'verdict_by' => 'x', 'name' => 'x', 'steam_id' => 'x'])
+            ->assertRedirect("{$address}?cheat=bhop")->assertSessionHasNoErrors();
+        $conclusion(['verdict' => 'confirmed', 'note' => 'Saw the demo', 'by' => 'Bia', 'at' => now()->toIso8601String()]);
+        $this->assertSame('Ana', $player->refresh()->name);
+
+        $this->put($address, ['last_event_id' => 0, 'verdict' => '', 'note' => ''])->assertSessionHasNoErrors();
+        $conclusion(null);
+        $this->put('/detections/player/76561198000000009', ['verdict' => 'confirmed'])->assertNotFound();
+    }
+
     public function test_filters(): void
     {
         $this->event($this->one, 'Ana', ['cheat' => 'bhop']);

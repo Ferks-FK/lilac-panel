@@ -55,8 +55,8 @@ class PanelSettings extends Model
 
         if ($this->keep_event_days) {
             CheatEvent::where('occurred_at', '<', now()->subDays($this->keep_event_days))->where('action', '!=', 'banned')->delete();
-            // Not the ones of today, an event of them can be on its way.
-            Player::doesntHave('events')->where('updated_at', '<', now()->subDay())->delete();
+            // Not the ones of today, an event of them can be on its way. A conclusion stays, somebody wrote it.
+            Player::doesntHave('events')->whereNull('verdict')->where('updated_at', '<', now()->subDay())->delete();
         }
     }
 }

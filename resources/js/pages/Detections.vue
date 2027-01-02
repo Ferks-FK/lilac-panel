@@ -6,17 +6,24 @@ import AppLayout from '@/components/AppLayout.vue';
 import AppTime from '@/components/AppTime.vue';
 import EventDetails from '@/components/EventDetails.vue';
 import HiddenNote from '@/components/HiddenNote.vue';
+import PlayerConclusion from '@/components/PlayerConclusion.vue';
 import PlayerIps from '@/components/PlayerIps.vue';
 import { useCheats } from '@/lib/cheats';
 import { useText } from '@/lib/text';
-import { index as detections } from '@/routes/detections';
+import { index as detections, types } from '@/routes/detections';
 import { show as playerPage } from '@/routes/players';
 import { index as servers, show } from '@/routes/servers';
-import type { CheatEvent, PlayerIp } from '@/types/events';
+import type { CheatEvent, Conclusion, PlayerIp } from '@/types/events';
 
 const props = defineProps<{
     server: { id: number; name: string; last_seen_at: string | null } | null;
-    player: { name: string | null; steam_id: string; ips: PlayerIp[] } | null;
+    player: {
+        name: string | null;
+        steam_id: string;
+        last_event_id: number;
+        conclusion: Conclusion | null;
+        ips: PlayerIp[];
+    } | null;
     filters: { search: string; server: string; cheat: string; action: string };
     hidden: string[];
     options: {
@@ -87,7 +94,7 @@ function clear() {
         "
         :parent="parent"
     >
-        <template v-if="server || player" #actions>
+        <template #actions>
             <a
                 v-if="player"
                 :href="`https://steamcommunity.com/profiles/${player.steam_id}`"
@@ -100,6 +107,12 @@ function clear() {
                 {{ t('Last contact') }}:
                 <AppTime :value="server.last_seen_at" />
             </p>
+            <Link
+                v-else
+                :href="types().url"
+                class="text-accent underline underline-offset-4"
+                >{{ t('Types of detection') }}</Link
+            >
         </template>
 
         <div
@@ -108,7 +121,10 @@ function clear() {
                 'grid items-start gap-4 lg:gap-6 xl:grid-cols-[minmax(0,1fr)_20rem]'
             "
         >
-            <PlayerIps v-if="player" :ips="player.ips" class="xl:order-last" />
+            <div v-if="player" class="grid gap-4 lg:gap-6 xl:order-last">
+                <PlayerConclusion :player="player" />
+                <PlayerIps :ips="player.ips" />
+            </div>
             <div class="rounded-lg border border-line bg-surface">
                 <div
                     role="search"

@@ -17,6 +17,7 @@ type Server = {
     name: string;
     has_token: boolean;
     last_seen_at: string | null;
+    lilac: string | null;
     events_count: number;
 };
 
@@ -149,6 +150,9 @@ function remove(server: Server) {
                         <th class="hidden px-4 py-3 font-bold md:table-cell">
                             {{ t('Last contact') }}
                         </th>
+                        <th class="hidden px-4 py-3 font-bold md:table-cell">
+                            {{ t('Lilac in the last event') }}
+                        </th>
                         <th
                             class="hidden px-4 py-3 text-right font-bold md:table-cell"
                         >
@@ -174,10 +178,14 @@ function remove(server: Server) {
                                 class="text-accent underline underline-offset-4"
                                 >{{ server.name }}</Link
                             >
-                            <AppTime
-                                :value="server.last_seen_at"
+                            <span
                                 class="block text-sm font-normal text-muted md:hidden"
-                            />
+                            >
+                                <AppTime :value="server.last_seen_at" />
+                                <template v-if="server.lilac">
+                                    · Lilac {{ server.lilac }}</template
+                                >
+                            </span>
                         </th>
                         <td class="px-4 py-3 whitespace-nowrap">
                             <span
@@ -198,6 +206,11 @@ function remove(server: Server) {
                             class="hidden px-4 py-3 whitespace-nowrap text-muted md:table-cell"
                         >
                             <AppTime :value="server.last_seen_at" />
+                        </td>
+                        <td
+                            class="hidden px-4 py-3 wrap-anywhere text-muted md:table-cell"
+                        >
+                            {{ server.lilac ?? t('Unknown') }}
                         </td>
                         <td
                             class="hidden px-4 py-3 text-right tabular-nums md:table-cell"

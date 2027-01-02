@@ -104,4 +104,31 @@ class DashboardTest extends TestCase
             ->where('review.1.times', 1)
             ->where('review.1.last_at', now()->subHours(3)->toIso8601String()));
     }
+
+    public function test_a_conclusion_takes_the_player_out_until_something_new_arrives(): void
+    {
+        $this->actingAs(User::factory()->create());
+        $ana = $this->player('Ana');
+        $times = fn (int ...$times) => $this->get('/')->assertInertia(fn (Assert $page) => $page
+            ->where('review', fn ($rows) => $rows->pluck('times')->all() === $times));
+        $this->event($ana, 'detected', 'aimbot', 5);
+        $this->event($ana, 'detected', 'aimbot', 4);
+        $times(2);
+
+        $seen = CheatEvent::max('id');
+        $this->put("/detections/player/{$ana->steam_id}", ['verdict' => 'false_positive', 'last_event_id' => $seen]);
+        $times();
+
+        // It happened before the conclusion, but the server could only send it now.
+        $this->travel(1)->minutes();
+        $this->event($ana, 'detected', 'aimbot', 3);
+        $times(1);
+
+        // It came after the page was opened, so nobody saw it yet.
+        $this->put("/detections/player/{$ana->steam_id}", ['verdict' => 'false_positive', 'last_event_id' => $seen]);
+        $times(1);
+
+        $this->put("/detections/player/{$ana->steam_id}", ['verdict' => null, 'last_event_id' => $seen]);
+        $times(3);
+    }
 }

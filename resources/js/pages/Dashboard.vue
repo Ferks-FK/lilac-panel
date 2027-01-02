@@ -159,7 +159,7 @@ usePoll(30000);
                         <p class="text-sm text-muted">
                             {{
                                 t(
-                                    'Detected in the last :days days and not banned by Lilac.',
+                                    'Detected in the last :days days, with no ban by Lilac and no conclusion after it.',
                                     { days: review_rule.days },
                                 )
                             }}

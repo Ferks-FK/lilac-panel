@@ -71,7 +71,7 @@ class DashboardController extends Controller
     }
 
     /**
-     * Players with something suspicious lately and no ban after it.
+     * Players with something suspicious lately, and no ban or conclusion after it.
      *
      * @return array<int, array<string, mixed>>
      */
@@ -85,6 +85,9 @@ class DashboardController extends Controller
                 ->whereColumn('bans.player_id', 'cheat_events.player_id')
                 ->whereColumn('bans.occurred_at', '>=', 'cheat_events.occurred_at')
                 ->where('bans.action', 'banned'))
+            // Not by time: one can arrive while the demo is watched, and a server that was offline sends old ones.
+            ->where(fn ($events) => $events->whereNull('players.verdict_event_id')
+                ->orWhereColumn('cheat_events.id', '>', 'players.verdict_event_id'))
             ->groupBy('players.id', 'players.name', 'players.steam_id')
             ->selectRaw('players.id, players.name, players.steam_id, count(*) as times, max(occurred_at) as last_at, group_concat(distinct cheat) as cheats')
             ->having('times', '>=', $user->review_min)

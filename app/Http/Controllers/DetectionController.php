@@ -2,14 +2,17 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\Verdict;
 use App\Models\CheatEvent;
 use App\Models\Player;
 use App\Models\Server;
 use App\Models\User;
 use Illuminate\Container\Attributes\CurrentUser;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\Paginator;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -31,6 +34,27 @@ class DetectionController extends Controller
         return $this->page($request, $user, player: $player);
     }
 
+    /** What an administrator concluded about this player. Without a verdict it is taken back. */
+    public function conclude(Request $request, #[CurrentUser] User $user, Player $player): RedirectResponse
+    {
+        $data = $request->validate([
+            'verdict' => ['nullable', 'required_with:note', Rule::enum(Verdict::class)],
+            'note' => ['nullable', 'string', 'max:500', 'encoding:UTF-8'],
+            'last_event_id' => ['required', 'integer', 'min:0'],
+        ], ['verdict.required_with' => __('Choose a conclusion for this note.')]);
+        $verdict = $data['verdict'] ?? null;
+
+        $player->update([
+            'verdict' => $verdict,
+            'verdict_note' => $data['note'] ?? null,
+            'verdict_by' => $verdict ? $user->name : null,
+            'verdict_at' => $verdict ? now() : null,
+            'verdict_event_id' => $verdict ? $data['last_event_id'] : null,
+        ]);
+
+        return back();
+    }
+
     private function page(Request $request, User $user, ?Server $server = null, ?Player $player = null): Response
     {
         $filters = [
@@ -39,6 +63,9 @@ class DetectionController extends Controller
             'cheat' => $this->text($request, 'cheat'),
             'action' => $this->text($request, 'action'),
         ];
+
+        // Before the list: one that arrives between them is not in it, so nobody saw it.
+        $last = (int) $player?->events()->max('id');
 
         $events = CheatEvent::with('server:id,name', 'player:id,steam_id')
             ->when($player, fn (Builder $events, Player $player) => $events->whereBelongsTo($player))
@@ -57,7 +84,12 @@ class DetectionController extends Controller
                 'name' => $server->name,
                 'last_seen_at' => $server->last_seen_at?->toIso8601String(),
             ] : null,
-            'player' => $player ? [...$player->only(['name', 'steam_id']), 'ips' => $player->ips()] : null,
+            'player' => $player ? [
+                ...$player->only(['name', 'steam_id']),
+                'last_event_id' => $last,
+                'conclusion' => $player->conclusion(),
+                'ips' => $player->ips(),
+            ] : null,
             'filters' => $filters,
             'hidden' => $filters['cheat'] ? [] : $user->hidden_cheats ?? [],
             'options' => [

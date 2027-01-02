@@ -79,7 +79,7 @@ class SecurityTest extends TestCase
     public function test_html_in_a_player_name_is_only_text(): void
     {
         $name = '</script><script>alert(1)</script><img src=x onerror=alert(1)>';
-        $player = Player::create(['steam_id' => '76561198000000000', 'name' => $name]);
+        $player = Player::create(['steam_id' => '76561198000000000', 'name' => $name, 'verdict' => 'confirmed', 'verdict_note' => $name, 'verdict_by' => $name]);
         $server = Server::factory()->create(['name' => $name]);
         CheatEvent::create([
             'server_id' => $server->id, 'player_id' => $player->id, 'player_name' => $name,
@@ -88,7 +88,7 @@ class SecurityTest extends TestCase
         ]);
         $this->actingAs(User::factory()->create(['name' => $name]));
 
-        foreach (['/', '/detections', '/detections/player/76561198000000000', "/servers/{$server->id}", '/detections?search='.urlencode($name), '/servers', '/users', '/settings', '/account'] as $page) {
+        foreach (['/', '/detections', '/detections/types', '/detections/player/76561198000000000', "/servers/{$server->id}", '/detections?search='.urlencode($name), '/servers', '/users', '/settings', '/account'] as $page) {
             $this->get($page)->assertOk()->assertDontSee('<script>alert', false)->assertDontSee('<img src=x', false);
         }
     }

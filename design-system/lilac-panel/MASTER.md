@@ -56,7 +56,8 @@ a decision and the servers on the right. It only shows what the plugin sent.
 - One table for all servers and for one server. The filters are in the bar above it and stay in the address, so a list can be sent to another admin.
 - The row has only what helps to choose. A click opens a window with everything that the plugin sent, also codes that the panel does not know yet.
 - On a phone: player with the cheat below, result with the time below.
-- **Player:** the same table with only this player, in all servers. The IPs and the other accounts with them stay at its side, above it on a phone.
+- **Player:** the same table with only this player, in all servers. The conclusion of the administrators, the IPs and the other accounts with them stay at its side, above it on a phone.
+- **Types of detection:** the only place that explains the cheats and the signs, what was measured and what else can cause it. Windows and tables only have the "?" (`HelpLink.vue`) that opens it in a new tab.
 
 ## Settings
 

@@ -39,22 +39,27 @@ export function useCheats() {
 
     /** Same names as in the server logs. */
     const signNames: Record<string, string> = {
+        shot_return: 'Shot-Return',
+        aim_shake: 'Aim-Shake',
+        shot_leave: 'Shot-Leave',
         aim_snap: 'Aim-Snap',
         aim_snap2: 'Aim-Snap2',
         autoshoot: 'Autoshoot',
         angle_repeat: 'Angle-Repeat',
         smooth_converge: 'Smooth-Converge',
         jitter: 'Jitter',
-        shot_return: 'Shot-Return',
-        aim_shake: 'Aim-Shake',
-        shot_leave: 'Shot-Leave',
         total_delta: 'Total-Delta',
-        auto_jump: t('Automatic jump'),
-        auto_shoot: t('Automatic shooting'),
     };
 
+    const macroNames = (): Record<string, string> => ({
+        auto_jump: t('Automatic jump'),
+        auto_shoot: t('Automatic shooting'),
+    });
+
     const signName = (value: unknown) =>
-        typeof value === 'string' ? name(signNames, value) : write(value);
+        typeof value === 'string'
+            ? name({ ...signNames, ...macroNames() }, value)
+            : write(value);
 
     /** Name and unit of each measure. */
     const measures = (cheat: string): Record<string, [string, string?]> => ({
@@ -136,6 +141,7 @@ export function useCheats() {
 
             return {
                 label,
+                signs: key === 'signs' ? [value].flat().map(String) : undefined,
                 text:
                     key === 'signs' || key === 'type'
                         ? [value].flat().map(signName).join(', ')
@@ -149,6 +155,8 @@ export function useCheats() {
         cheatCodes: Object.keys(cheats()),
         cheatName,
         actionName,
+        signCodes: Object.keys(signNames),
+        signName,
         measured,
     };
 }
